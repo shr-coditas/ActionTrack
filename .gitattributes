@@ -1,0 +1,2 @@
+# Sample notes are an acceptance fixture: store them byte-for-byte (keep CRLF, binary and empty files intact).
+notes/* -text
