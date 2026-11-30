@@ -1,0 +1,2671 @@
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Sonnet 5.5 · Claude Team
+ ▝▝   ▝▝   ~\Desktop\actiontrack-cli
+
+
+❯ I want to build a CLI tool called ActionTrack.                                
+                                                                                
+  Before we start writing any code, I want you to understand the                
+  problem and the actual meeting notes provided in the notes/ folder.           
+                                                                                
+  Go through all the Markdown files and understand:                             
+  - How meeting dates and attendees are mentioned.                              
+  - How action items are written.                                               
+  - How owners and due dates are represented.                                   
+  - What different formats are being used.                                      
+  - Where duplicate tasks appear.                                               
+  - What happens when two people have the same first name.                      
+  - Which files are malformed.                                                  
+                                                                                
+  Some files are intentionally messy, so don't assume everything                
+  follows the same format.                                                      
+                                                                                
+  Create a notes-analysis.md containing your findings with actual               
+  examples from the files.                                                      
+                                                                                
+  Don't write any application code yet. I want to understand                    
+  the input data first.                                                         
+
+  Searched for 1 pattern, ran 3 shell commands (ctrl+o to expand)
+
+● Write(notes-analysis.md)
+  ⎿  Wrote 304 lines to notes-analysis.md
+       1 # ActionTrack – Input Data Analysis
+       2 
+       3 Scope: every file in `notes/` (36 files: 33 `.md` meeting notes,
+          1 `.txt`, 2 odd `.md` files, 1 empty file, 1 binary file). Read
+          in full; no application code written.
+       4 Meeting dates run 2026-09-01 → 2026-10-14.
+       5 
+       6 **Weekday checks done:** 2026-09-01 is Tuesday, 2026-09-14 Monda
+         y, 2026-10-09 Friday, 2026-10-10 **Saturday**, 2026-10-03 **Satu
+         rday**. Relative due dates ("by Friday") can only be resolved ag
+     … +299 lines (~27 KB) (ctrl+o to expand)
+
+● Update(notes-analysis.md)
+  ⎿  Added 1 line, removed 1 line
+      66  | Only two people | `Attendees: Meera Iyer, Lena Fischer` | `20
+          26-10-03`, `2026-10-10` |
+      67  | Whole company (9) | `Priya Nair, Rahul Mehta, Anita Desai, Sa
+          m Okafor, Meera Iyer, Karan Joshi, Lena Fischer, Priya Shah, Ra
+          hul Verma` | `2026-09-30-q4-offsite.md` |
+      68 
+      69 -Full roster discovered (9 people, 11 name tokens collide to 9 f
+         -irst names → 7 distinct first names):                          
+      69 +Full roster discovered (9 people, but only 7 distinct first nam
+         +es):                                                           
+      70  **Priya Nair, Priya Shah, Rahul Mehta, Rahul Verma, Anita Desai
+          , Sam Okafor, Meera Iyer, Karan Joshi, Lena Fischer.**
+      71 
+      72  Notes:
+
+● Update(notes-analysis.md)
+  ⎿  Added 1 line, removed 1 line
+       99  - `2026-09-29-billing-cutover-planning.md`: `Priya S. to run t
+           he invoice rounding tests by Thursday` and `Priya N. to notify
+            customers about the maintenance window by 2026-10-05`
+      100  - `2026-10-08-billing-go-no-go.md`: `[x] Priya N. to notify cu
+           stomers…`
+      101 
+      102 -⚠ Initial forms: "Priya N." and "Priya S." — **"S." is Shah, b
+          -ut the surname is also not "Singh"/"Sharma"** – match by surna
+          -me initial to the attendee list. Initials used: `N.` (Nair), `
+          -S.` (Shah). No initial is used for Rahul.                     
+      102 +⚠ Initial forms: `Priya N.` (Nair) and `Priya S.` (Shah) – mat
+          +ch the initial against attendee surnames. No initial is ever u
+          +sed for Rahul.                                                
+      103 
+      104  ### 4c. **Genuinely ambiguous** (both people present, bare fir
+           st name)
+      105  | File | Line | Candidates |
+
+● Update(notes-analysis.md)
+  ⎿  Added 1 line, removed 1 line
+      236  | **Meera demo to Acme** | `10-06` "demo the portal to Acme on
+            2026-10-14" → `10-13` "Meera to follow up on the demo" | diff
+           erent tasks. |
+      237 
+      238  ### 7b. Duplicate/near-duplicate *within one file*
+      239 -- `2026-09-30-q4-offsite.md`: `Karan to validate targets again
+          -st the budget by Oct 5th` (nested) ↔ `Karan to circulate the o
+          -ffsite summary tomorrow` – no; unique. Real duplicates there: 
+          -`Priya to own hiring plan` ↔ prose "someone has to own the pla
+          -n" (no checkbox).                                             
+      239 +- `2026-09-30-q4-offsite.md`: no true duplicates; `Priya to ow
+          +n the hiring plan…` is the checkbox form of the prose "someone
+          + has to own the plan".                                        
+      240  - `2026-09-21-incident-review.md`: `- [ ] Karan to refund affe
+           cted customers by Friday` (in a blockquote) vs `- [ ] Karan to
+            refund affected customers` (real).
+      241  - `2026-09-18-design-review.md`: `Anita & Rahul to agree on th
+           e component API` vs `@anita: audit colour contrast` – differen
+           t, but Anita appears in two forms (`@anita` handle and "Anita"
+           ).
+      242 
+
+● I read all 36 files in notes/ and wrote the findings, with examples from the
+  files, to notes-analysis.md in the project root. No application code written.
+
+  - Dates: Most files use Date: 2026-09-01. Others use 9 September 2026, Monday,
+    14 September 2026, or YAML front matter (date:). One says sometime last 
+    week (2026-10-03-sales-pipeline.md), and some have none. The filename date
+    works as a fallback.
+  - Attendees: Usually a comma-separated Attendees: line, or a YAML list in the
+    two front-matter files. 2026-09-23-standup.md and untitled.md have none.
+  - Action item formats:
+    - Checkbox markers: - [ ], - [x], - [X], * [ ], + [ ], plus nested items.
+    - The Q4 offsite file also uses a markdown table and an ACTION: line, and
+      has no ## Action items heading.
+    - Owners come as a first name, Priya N., @anita:, Anita & Rahul, Everyone,
+      Team, Someone, or TBD.
+  - Due dates:
+    - They appear as ISO dates, 10 Sep, Oct 3rd, 15 October, weekday names,
+      tomorrow, EOD, end of next week, and mid-October; many items have none.
+    - Some dates are not deadlines, such as from 9 Oct or the cutover date.
+    - cut cloud costs by 10% could be misread as a day of the month.
+  - Duplicates: The same task is reworded across meetings and closed by a later
+    [x] line.
+    - The revised quote to Acme appears in the 09-01, 09-08 and 09-15 notes.
+    - Anita's wireframes appear three times and are never closed.
+    - Karan to freeze invoice edits from 9 Oct appears verbatim twice.
+  - Same first name: Priya Nair and Priya Shah, and Rahul Mehta and Rahul Verma,
+    mostly work on separate streams, so the attendee list usually resolves
+    them. These lines can't be resolved:
+    - Priya to sign off the cutover checklist (09-17)
+    - bare Priya in 2026-10-08-billing-go-no-go.md
+    - Priya to own the hiring plan and Rahul to prepare the architecture 
+      overview (offsite)
+    - Rahul to review Anita's PR (10-07)
+    - Rahul to rebase the feature branch in the no-attendees standup
+  - Malformed files:
+    - 2026-09-09-notes-final-v2.md is empty.
+    - scratch.md is binary.
+    - untitled.md has no header, date or attendees.
+    - 2026-09-19-offsite-draft.txt is a draft, not a meeting note.
+    - 2026-10-03-sales-pipeline.md has the bad date.
+    - 2026-09-23-standup.md has no attendees.
+    - 2026-10-02-finance-sync.md uses CRLF line endings, which is tolerable but
+      worth noting.
+  - Checkboxes that aren't real actions: a blockquoted line in
+    2026-09-21-incident-review.md, a fenced code block and an HTML comment in
+    2026-10-09-security-review.md, and the .txt draft.
+
+  The last section of the file lists six decisions I didn't want to guess, for
+  example how to handle ambiguous owners and whether skipped files should be
+  reported. Do you want to settle those before we design the parser?
+
+✻ Worked for 2m 26s · done 3:28 PM
+
+❯ Now that you understand the meeting notes, I want to follow                   
+  spec-driven development for this project.                                     
+                                                                                
+  Help me convert the original requirements and your notes analysis             
+  into proper software specifications.                                          
+                                                                                
+  Cover:                                                                        
+  - Functional requirements for all four CLI commands.                          
+  - Data model and database requirements.                                       
+  - Markdown parsing rules.                                                     
+  - Owner and due-date resolution.                                              
+  - Duplicate detection.                                                        
+  - Error handling.                                                             
+  - Gmail draft creation.                                                       
+                                                                                
+  For every feature, define expected behavior, edge cases,                      
+  and acceptance criteria.                                                      
+                                                                                
+  Keep the scope limited to the MVP. Don't introduce unnecessary                
+  features or overcomplicate things.                                            
+                                                                                
+  Create the specifications inside a specs/ folder.                             
+                                                                                
+  Don't start coding yet. First show me the proposed specifications             
+  and highlight anything that needs my decision.                                
+  A CLI with four commands:                                                     
+                                                                                
+  1. actiontrack ingest <folder> parses every .md meeting note in the folder.   
+  Each note has                                                                 
+     a date, attendees and free- appear as lines like - [ ]Priya to send the    
+  revised quote by Friday. The tool stores them with owner, task, due           
+     date (resolved to a real daurce file and status.                           
+  2. actiontrack list shows items. Filters: --owner, --status                   
+  open|done|overdue,                                                            
+     --due-before <date>. Overdu                                                
+  3. actiontrack done <id> marks an item as done.                               
+  4. actiontrack followup <ownerper owner covering their openand overdue items, 
+  and creates a Gmail draft through the Gmail MCP connector. It never sends.    
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Write(specs\README.md)
+  ⎿  Wrote 42 lines to specs\README.md
+       1 # ActionTrack – MVP Specifications
+       2 
+       3 Status: **DRAFT for review.** Nothing is implemented. Items mark
+         ed **[DECISION D#]** are open and listed in `DECISIONS.md`; each
+          has a recommended default that the spec assumes until you say o
+         therwise.
+       4 
+       5 ## Purpose
+       6 `actiontrack` turns a folder of Markdown meeting notes into a qu
+         eryable list of action items (owner, task, due date, source file
+     … +37 lines (~3 KB) (ctrl+o to expand)
+
+● Write(specs\01-cli-commands.md)
+  ⎿  Wrote 127 lines to specs\01-cli-commands.md
+       1 # 01 – CLI Commands
+       2 
+       3 Invocation: `actiontrack [--db PATH] [--today YYYY-MM-DD] <comma
+         nd> …`
+       4 - DB path: `--db`, else env `ACTIONTRACK_DB`, else `./actiontrac
+         k.db`. Created on first `ingest`; other commands on a missing DB
+          fail with a hint to run `ingest` (FR-GLOBAL-2).
+       5 - `--today`: testing aid; affects "overdue" and relative-date di
+         splay only, never stored data.
+       6 
+     … +121 lines (ctrl+o to expand)
+
+● Write(specs\02-data-model.md)
+  ⎿  Wrote 79 lines to specs\02-data-model.md
+       1 # 02 – Data Model & Database
+       2 
+       3 Storage: single SQLite file (stdlib `sqlite3`) **[DECISION D11:
+         Python + SQLite]**. `PRAGMA foreign_keys=ON`. Schema version sto
+         red in `PRAGMA user_version = 1`; opening a DB with a higher ver
+         sion ⇒ error (FR-DB-6).
+       4 
+       5 ## Tables
+       6 
+       7 ### `meetings`
+     … +72 lines (ctrl+o to expand)
+
+● Write(specs\03-parsing.md)
+  ⎿  Wrote 93 lines to specs\03-parsing.md
+      1 # 03 – Markdown Parsing Rules
+      2 
+      3 Pipeline per file: **read → classify → header/date/attendees → ma
+        sk → extract checkbox lines → split owner/task/due**. Owner and d
+        ue resolution are in `04`.
+      4 
+      5 ## 3.1 Reading & file classification
+      6 - **FR-PAR-1** Decode as UTF-8 (a leading BOM is tolerated and dr
+        opped). Normalize `\r\n` and `\r` to `\n`.
+      7 - **FR-PAR-2** Skip with reason `not valid UTF-8 text` if decodin
+     … +87 lines (~7 KB) (ctrl+o to expand)
+
+● Write(specs\04-owner-and-due-resolution.md)
+  ⎿  Wrote 101 lines to specs\04-owner-and-due-resolution.md
+       1 # 04 – Owner & Due-Date Resolution
+       2 
+       3 ## Part A – Owner resolution
+       4 
+       5 Input: `owner_raw` (from `03` §3.5), the meeting's attendee list
+         , the global roster (`people`).
+       6 Output: `owner_kind` ∈ `person | ambiguous | group | unassigned`
+         , plus `owner_person_id` or `owner_candidates`.
+       7 
+       8 ### Normalizing owner words
+     … +93 lines (ctrl+o to expand)
+
+● Update(specs\04-owner-and-due-resolution.md)
+  ⎿  Added 1 line, removed 1 line
+      32  - **AC-OWN-1** `2026-09-01` `Priya to send the revised quote…`
+          ⇒ Priya Nair; `Rahul to set up staging…` ⇒ Rahul Mehta.
+      33  - **AC-OWN-2** `2026-09-03` `Rahul to review the schema mapping
+           doc…` ⇒ Rahul Verma; `Priya to draft the test plan…` ⇒ Priya S
+          hah (only one of each attends).
+      34  - **AC-OWN-3** `2026-09-08` `Priya N. to send revised quote…` ⇒
+           Priya Nair. `2026-09-29` `Priya S. to run the invoice rounding
+           tests…` ⇒ Priya Shah.
+      35 -- **AC-OWN-4** Ambiguous exactly in these lines: `2026-09-17` "
+         -Priya to sign off the cutover checklist"; `2026-10-08` "Priya t
+         -o circulate the go/no-go summary"; `2026-09-30-q4-offsite` "Pri
+         -ya to own the hiring plan" and "Rahul to prepare the architectu
+         -re overview"; `2026-10-07` "Rahul to review Anita's PR". No oth
+         -er line in the fixture is ambiguous.                           
+      35 +- **AC-OWN-4** Ambiguous exactly in these lines: `2026-09-17` "
+         +Priya to sign off the cutover checklist"; `2026-10-08` "Priya t
+         +o circulate the go/no-go summary"; `2026-09-30-q4-offsite` "Pri
+         +ya to own the hiring plan" and "Rahul to prepare the architectu
+         +re overview"; `2026-10-07` "Rahul to review Anita's PR". Plus `
+         +2026-09-23-standup` "Rahul to rebase the feature branch" (no at
+         +tendee list, roster has two Rahuls). No other line in the fixtu
+         +re is ambiguous, so **6 ambiguous items** in total.            
+      36  - **AC-OWN-5** `2026-09-23-standup.md` (no attendees): `Sam to
+          rotate…` ⇒ Sam Okafor via roster (warning); `Rahul to rebase…`
+          ⇒ ambiguous (Mehta/Verma).
+      37  - **AC-OWN-6** `Everyone to submit their Q4 goals by 7 Oct` ⇒ g
+          roup; `Someone to update the CRM notes`, `TBD to write…` ⇒ unas
+          signed.
+      38  - **AC-OWN-7** `Anita & Rahul to agree on the component API by
+          Wednesday` (`2026-09-18`) ⇒ owner Anita Desai + multiple-owner
+          warning.
+
+● Update(specs\03-parsing.md)
+  ⎿  Added 1 line, removed 1 line
+      62  Given `text`:
+      63  1. **Owner prefix** (first match wins):
+      64     - `@handle:` / `@handle ` at start ⇒ owner words = handle (`
+          @anita: audit…`).
+      65 -   - else text up to the **first standalone word `to`**, if tha
+         -t prefix is ≤ 6 words and doesn't start with a lowercase verb-l
+         -ooking word ⇒ owner words. (`Priya to send…`, `Anita & Rahul to
+         - agree…`, `Lena (with Priya) to collect…`.)                    
+      65 +   - else text up to the **first standalone word `to`**, if tha
+         +t prefix is 1–6 words ⇒ owner words. (`Priya to send…`, `Anita 
+         +& Rahul to agree…`, `Lena (with Priya) to collect…`.)          
+      66     - else no owner ⇒ `owner_kind=unassigned`, task = whole text
+          , warning `no owner found`.
+      67  2. **Task** = text after `to ` (or after the `@handle:`).
+      68  3. **Due clause** extraction (rules in `04` §Due): the matched
+          `by <date-phrase>` / `due <date-phrase>` is removed from the ta
+          sk; leftover dangling separators (` — `, trailing punctuation)
+          trimmed. Everything else stays: `Sam to cut cloud costs by 10%
+          — proposal by 2026-10-09` ⇒ task `cut cloud costs by 10% — prop
+          osal`.
+
+● Write(specs\05-duplicate-detection.md)
+  ⎿  Wrote 48 lines to specs\05-duplicate-detection.md
+       1 # 05 – Duplicate Detection
+       2 
+       3 ## Why
+       4 The notes restate the same task in later meetings, reworded, wit
+         h shifting due dates, and close it with a fresh `[x]` line rathe
+         r than editing the old one (see `notes-analysis.md` §7). Without
+          linking, `list` shows the same task up to three times and an ea
+         rlier open line stays "open" forever after a later `[x]`.
+       5 
+       6 ## Principle
+     … +42 lines (ctrl+o to expand)
+
+● Update(specs\05-duplicate-detection.md)
+  ⎿  Added 1 line
+      27  |---|---|
+      28  | Task restated with a *different* due date | same group; curre
+          nt mention's date wins (a slip, not a new task) |
+      29  | Follow-on task, different verb/object (`collect customer quot
+          es` → `publish the customer quotes`) | similarity < 0.5 ⇒ **not
+          ** grouped (accepted limitation) |
+      30 +| Related-but-distinct tasks that happen to overlap ≥ 0.5 (know
+         +n false positive: Priya Shah `09-03` "draft the test plan for i
+         +nvoice rounding" vs `09-29` "run the invoice rounding tests" = 
+         +3/6) | grouped; the earlier one is hidden as superseded. Accept
+         +ed trade-off of the 0.5 threshold, which is what lets "share fi
+         +rst wireframes" (`09-01`) match "share updated wireframes" (2/4
+         +). See D8. |                                                   
+      31  | Same text, two meetings, different Priyas | different owner k
+          eys ⇒ not grouped |
+      32  | Exact duplicate inside one meeting file | grouped; later line
+           is current |
+      33  | Both mentions same date/file | ordered by line number |
+
+● Write(specs\06-error-handling.md)
+  ⎿  Wrote 60 lines to specs\06-error-handling.md
+       1 # 06 – Error Handling
+       2 
+       3 ## Principles
+       4 1. **Bad input never stops the run.** A malformed note is skippe
+         d (or partially parsed with warnings); the rest of the folder is
+          ingested.
+       5 2. **Never guess silently.** Anything unresolved (ambiguous owne
+         r, unresolved due, fallback date) is stored as such and surfaced
+          as a warning.
+       6 3. **Never lose or corrupt data.** One transaction per file; fai
+     … +55 lines (~4 KB) (ctrl+o to expand)
+
+● Write(specs\07-gmail-draft.md)
+  ⎿  Wrote 63 lines to specs\07-gmail-draft.md
+      1 # 07 – Gmail Draft Creation (`followup`)
+      2 
+      3 ## Hard guarantee
+      4 - **FR-GML-1** ActionTrack **never sends** email. The only Gmail
+        operation it may call is *create draft*. No send, reply, forward,
+         or update-label operation is referenced anywhere in the code. (V
+        erified by AC-GML-5.)
+      5 
+      6 ## Boundary (so the connector question stays isolated) **[DECISIO
+        N D1 – blocking]**
+     … +57 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(specs\DECISIONS.md)  ⎿  Wrote 59 lines to specs\DECISIONS.md
+       1 # Decisions Needed
+       2 
+       3 The original requirement text you pasted is **truncated/garbled
+         in several places** (list's overdue definition, "resolved to a r
+         eal da…", the `followup` signature). Where I had to interpret, i
+         t is called out below. Each decision has a recommended default;
+         the specs already assume it.
+       4 
+       5 ## A. Blocking – need your answer before implementation
+       6 
+     … +53 lines (ctrl+o to expand)
+
+● Update(specs\01-cli-commands.md)
+  ⎿  Added 1 line, removed 1 line
+      72  - **AC-LST-2** `list --owner "Priya Nair"` returns only items f
+          rom Nair-resolved lines (e.g. revised-quote-to-Acme) and none r
+          esolved to Priya Shah.
+      73  - **AC-LST-3** `list --owner Priya` also lists the ambiguous `2
+          026-09-17` "sign off the cutover checklist" item, labelled `amb
+          iguous: Nair/Shah`.
+      74  - **AC-LST-4** `list --due-before 2026-09-10` excludes items wi
+          th no due date and the item due exactly 2026-09-10.
+      75 -- **AC-LST-5** `list --status open --status overdue` style repe
+         -tition is rejected (single value only), exit 2.                
+      75 +- **AC-LST-5** `list --status pending` (invalid value) is rejec
+         +ted with usage text, exit 2; `--due-before 10/05/2026` likewise
+         +.                                                              
+      76  - **AC-LST-6** `list` on a DB where all matching items were sup
+          erseded shows only the latest mention per task; `--show-duplica
+          tes` shows all rows.
+      77 
+      78  ---
+
+● I've written the specifications to specs/ and no code. The part that needs
+  your attention first is the Gmail connection.
+
+  Your pasted requirements were cut off in a few places: the list overdue
+  definition, "resolved to a real da…", and the followup signature. I
+  interpreted those and flagged each in DECISIONS.md.
+
+  ┌────────────────────────────────┬─────────────────────────────────────────┐
+  │              File              │                 Covers                  │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │                                │ Scope in and out, conventions, and      │
+  │ README.md                      │ fixture facts used by the acceptance    │
+  │                                │ criteria                                │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ 01-cli-commands.md             │ ingest, list, done, followup            │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ 02-data-model.md               │ SQLite tables, item identity, re-ingest │
+  │                                │  rules                                  │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ 03-parsing.md                  │ Header, attendees, which lines count as │
+  │                                │  action items, ignored regions          │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ 04-owner-and-due-resolution.md │ Owner resolution and the due-date table │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ 05-duplicate-detection.md      │ Linking repeated tasks across meetings  │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ 06-error-handling.md           │ Skips, warnings, exit codes             │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ 07-gmail-draft.md              │ Draft format and the never-sends        │
+  │                                │ guarantee                               │
+  ├────────────────────────────────┼─────────────────────────────────────────┤
+  │ DECISIONS.md                   │ Everything that needs your call         │
+  └────────────────────────────────┴─────────────────────────────────────────┘
+
+  Every feature has expected behavior, edge cases and acceptance criteria. The
+  criteria cite specific files in notes/, so they double as a test plan. For
+  example, 35 .md files give 32 ingested, 3 skipped, and 115 action items. I
+  counted that last number with a grep, so it is a calculation, not a tested
+  result.
+
+  Decisions that need you
+
+  Blocking
+  - D1, Gmail connector: a standalone CLI can't call Claude Code's connector
+    directly. My recommendation is to have followup run claude -p with only the
+    create-draft tool allowed. The alternatives are making the CLI its own MCP
+    client, or having it only write the draft payload. The code is isolated
+    behind one create_draft() function, so this can change later.
+  - D2, recipient: the notes have names but no email addresses. I recommend a
+    --to flag, with an empty To field otherwise.
+  - D3, followup shape: I assumed followup <owner> makes one draft for one
+    person. Do you want a --all option as well?
+
+  Interpretations to confirm
+  - D4, overdue: overdue means not done and due before today. open excludes
+    overdue items, and --due-before is a strict less-than.
+  - D5, ambiguous owners: six items in the notes have an owner that could be
+    either Priya or either Rahul. I store them as ambiguous and leave them out
+    of follow-ups. The four commands give no way to resolve them, so those six
+    never reach anyone's follow-up.
+  - D6, non-checkbox formats: the offsite note has one ACTION: line and one
+    table row. I skip them with a warning. Supporting them would take the item
+    count from 115 to 117.
+  - D7, undated notes: a note with no date anywhere, untitled.md, is skipped,
+    which loses its two items. A note with an unreadable date falls back to the
+    date in its filename.
+
+  Defaults I chose, which you can veto (D8–D11)
+  - Duplicates: repeated tasks are linked, not deleted. The latest mention wins.
+    The match uses a word-overlap threshold of 0.5, which has one known false
+    positive in the notes.
+  - Relative dates: "by Friday" said on a Friday means the following Friday.
+    "Next Tuesday" means the Tuesday of the following Monday-to-Sunday week.
+  - Compound owners: Anita & Rahul goes to Anita, the first name, with a
+    warning.
+  - Stack: Python with argparse and the standard-library sqlite3.
+  - --today option: I added it so tests are repeatable, since the notes are
+    dated September and October 2026.
+
+  Please answer D1–D3 at minimum, and tell me about any of D4–D11 you'd change.
+  Once you do, I'll update the specs and we can move on to implementation.
+
+✻ Worked for 5m 7s · done 3:35 PM
+
+※ recap: We're building the ActionTrack CLI spec-first; the draft specs are written in `specs/` and no code exists yet. Next, please answer the blocking decisions D1–D3 in `specs/DECISIONS.md` (Gmail connector approach, recipient email, `followup` shape). (turn off recaps in /config)
+
+❯ D1 Use followup to invoke claude -p with only the Gmail draft-creation tool   
+  allowed.                                                                      
+  D2 - Use a --to flag.                                                         
+  D3 - yes support both, owner and --all.                                       
+  D5 - Store it as ambiguous: Save the task, but don't assign it to anyone      
+  until someone clarifies. (we can have actiontrack assign <task-id> <owner>    
+  but now it is out-of-scope)                                                   
+  D6 - The purpose of this tool is to avoid losing action items, so             
+  unnecessarily skipping identifiable formats defeats that purpose.             
+  D10 - Store both owners against the action item. Both should see the item in  
+  their respective follow-ups.                                                  
+  D7 - Keep the file, extract whatever information you can confidently          
+  identify, and leave uncertain dates empty rather than guessing.               
+  WARNING: untitled.md has no identifiable meeting date.                        
+                                                                                
+  Extracted 3 action items.                                                     
+  - 1 item has a valid due date.                                                
+  - 2 items have unknown due dates.                                             
+    D8 -                                                                        
+    I'd suggest three rules:                                                    
+  1. High-confidence match: If two tasks are very similar, link them as the     
+  same task.                                                                    
+  2. Low-confidence match: Keep them as separate tasks.                         
+  3. Never delete tasks: Even when duplicates are identified, preserve their    
+  original references in the meeting notes.                                     
+
+● Write(specs\02-data-model.md)
+  ⎿  Added 48 lines, removed 44 lines
+      1  # 02 – Data Model & Database
+      2 
+      3 -Storage: single SQLite file (stdlib `sqlite3`) **[DECISION D11: 
+        -Python + SQLite]**. `PRAGMA foreign_keys=ON`. Schema version sto
+        -red in `PRAGMA user_version = 1`; opening a DB with a higher ver
+        -sion ⇒ error (FR-DB-6).                                         
+      3 +Storage: single SQLite file (stdlib `sqlite3`) **[D11]**. `PRAGM
+        +A foreign_keys=ON`. Schema version in `PRAGMA user_version = 1`;
+        + a DB with a higher version ⇒ error (FR-DB-6).                  
+      4 
+      5  ## Tables
+      6 
+     ...
+      11  | source_file | TEXT UNIQUE NOT NULL | absolute path |
+      12  | file_name | TEXT NOT NULL | basename, for display |
+      13  | content_hash | TEXT NOT NULL | SHA-256 of file bytes; skip-if
+          -unchanged |
+      14 -| title | TEXT | from `# Meeting:` or front matter `title`; NUL
+         -L if absent |                                                  
+      15 -| meeting_date | TEXT NOT NULL | ISO date (files with no resolv
+         -able date are skipped, not stored) |                           
+      16 -| date_source | TEXT NOT NULL | `body` \| `frontmatter` \| `fil
+         -ename` |                                                       
+      14 +| title | TEXT NULL | `# Meeting:` / front-matter `title` |    
+      15 +| meeting_date | TEXT **NULL** | ISO date; NULL when no date ca
+         +n be identified (D7) |                                         
+      16 +| date_source | TEXT NOT NULL | `body` \| `frontmatter` \| `fil
+         +ename` \| `none` |                                             
+      17  | has_attendees | INTEGER NOT NULL | 0/1 |
+      18  | ingested_at | TEXT NOT NULL | ISO timestamp |
+      19 
+      20  ### `people`
+      21 -| id | INTEGER PK |                                            
+      22 -| full_name | TEXT UNIQUE COLLATE NOCASE NOT NULL |            
+      23 -| first_name | TEXT NOT NULL (first whitespace token) |        
+      24 -| last_name | TEXT NOT NULL ('' if single token) |             
+      21 +`id PK`, `full_name TEXT UNIQUE COLLATE NOCASE`, `first_name`, 
+         +`last_name` ('' if single token). Created only from attendee li
+         +sts, never from task text. The global roster = all rows.       
+      22 
+      26 -Global roster = every distinct attendee name ever ingested. Peo
+         -ple rows are created only from attendee lists (never from task 
+         -text).                                                         
+      27 -                                                               
+      23  ### `meeting_attendees`
+      29 -`(meeting_id FK, person_id FK)` PK on both.                    
+      24 +`(meeting_id FK, person_id FK)`, PK on both.                   
+      25 
+      26  ### `action_items`
+      27  | Column | Type | Notes |
+      28  |---|---|---|
+      34 -| id | INTEGER PK AUTOINCREMENT | the user-facing ID; never reu
+         -sed |                                                          
+      29 +| id | INTEGER PK AUTOINCREMENT | user-facing ID; never reused 
+         +|                                                              
+      30  | meeting_id | FK NOT NULL | |
+      36 -| item_key | TEXT NOT NULL | stable identity within a file (see
+         - below); UNIQUE(meeting_id, item_key) |                        
+      37 -| line_no | INTEGER | 1-based, informational |                 
+      38 -| raw_text | TEXT NOT NULL | line text after the checkbox, unto
+         -uched |                                                        
+      31 +| item_key | TEXT NOT NULL | stable identity within a file; UNI
+         +QUE(meeting_id, item_key) |                                    
+      32 +| source_kind | TEXT NOT NULL | `checkbox` \| `action_line` \| 
+         +`table_row` |                                                  
+      33 +| line_no | INTEGER | 1-based line in the note (the reference b
+         +ack to the note) |                                             
+      34 +| raw_text | TEXT NOT NULL | the source text untouched (checkbo
+         +x text; ACTION text; full table row) |                         
+      35  | task | TEXT NOT NULL | owner prefix and due clause removed |
+      40 -| owner_raw | TEXT | owner words as written (`Priya N.`, `@anit
+         -a`, `Everyone`) ; NULL if none |                               
+      41 -| owner_kind | TEXT NOT NULL | `person` \| `ambiguous` \| `grou
+         -p` \| `unassigned` |                                           
+      42 -| owner_person_id | FK NULL | set iff kind=`person` |          
+      43 -| owner_candidates | TEXT NULL | JSON list of person ids, set i
+         -ff kind=`ambiguous` |                                          
+      44 -| due_raw | TEXT NULL | the matched due phrase as written, e.g.
+         - `Wed 16 Sep` |                                                
+      45 -| due_date | TEXT NULL | ISO; NULL if none or unresolved |     
+      36 +| due_raw | TEXT NULL | the matched due phrase as written |    
+      37 +| due_date | TEXT NULL | ISO; NULL if none, unresolved, or unce
+         +rtain |                                                        
+      38  | status | TEXT NOT NULL | `open` \| `done` |
+      39  | done_source | TEXT NULL | `note` (`[x]`) \| `cli` |
+      48 -| completed_at | TEXT NULL | note: meeting date; cli: today |  
+      40 +| completed_at | TEXT NULL | note: meeting date (NULL if undate
+         +d); cli: today |                                               
+      41  | group_id | INTEGER NULL | duplicate group = id of earliest me
+          mber (`05`) |
+      50 -| superseded_by | INTEGER NULL | id of the latest member of the
+         - group, NULL on the latest itself |                            
+      42 +| superseded_by | INTEGER NULL | id of the latest member of the
+         + group; NULL on the latest itself |                            
+      43 
+      52 -Derived, **never stored**: `overdue` = `status='open' AND due_d
+         -ate < today`; `due_status` (none / resolved / unresolved = `due
+         -_raw` set and `due_date` NULL).                                
+      44 +### `item_owners` (an item has **one or more** owner entries – 
+         +D10)                                                           
+      45 +| Column | Type | Notes |                                      
+      46 +|---|---|---|                                                  
+      47 +| item_id | FK NOT NULL | |                                    
+      48 +| position | INTEGER NOT NULL | 0 = first-named; PK (item_id, p
+         +osition) |                                                     
+      49 +| owner_raw | TEXT NULL | words as written (`Priya N.`, `@anita
+         +`, `Everyone`); NULL for `unassigned` with no words |          
+      50 +| kind | TEXT NOT NULL | `person` \| `ambiguous` \| `group` \| 
+         +`unassigned` \| `unknown` |                                    
+      51 +| person_id | FK NULL | iff kind=`person` |                    
+      52 +| candidates | TEXT NULL | JSON list of person ids iff kind=`am
+         +biguous` |                                                     
+      53 
+      54 -Indexes: `action_items(owner_person_id)`, `(status, due_date)`,
+         - `(group_id)`.                                                 
+      54 +- `unassigned` = nobody named (`Someone`, `TBD`, no owner found
+         +). `unknown` = a name was written but matches nobody on the ros
+         +ter. `group` = `Everyone`, `Team`.                             
+      55 +- Every item has ≥ 1 entry.                                    
+      56 +- An item "belongs to" person P iff it has a `person` entry for
+         + P. Ambiguous entries belong to **nobody** until clarified (D5;
+         + a future `assign <task-id> <owner>` command would replace the 
+         +entry — out of MVP).                                           
+      57 
+      56 -### `item_key` (identity across re-ingests)                    
+      57 -`sha1( normalized_text + "#" + n )` where `normalized_text` = t
+         -ext after the checkbox, lowercased, whitespace-collapsed, **che
+         -ckbox state excluded**, and `n` = 0-based count of earlier iden
+         -tical normalized lines in the same file. Consequences: toggling
+         - `[ ]`↔`[x]` keeps identity; editing the wording creates a new 
+         -item and removes the old one; reordering lines is harmless.    
+      58 +Derived, **never stored**: `overdue` = `status='open' AND due_d
+         +ate < today`; due state (none / resolved / unresolved = `due_ra
+         +w` set and `due_date` NULL).                                   
+      59 
+      60 +Indexes: `item_owners(person_id)`, `action_items(status, due_da
+         +te)`, `action_items(group_id)`.                                
+      61 +                                                               
+      62 +### `item_key`                                                 
+      63 +`sha1( source_kind + "|" + normalized_text + "#" + n )`; `norma
+         +lized_text` = raw text lowercased, whitespace-collapsed, **chec
+         +kbox state excluded**; `n` = count of earlier identical keys in
+         + the same file. Toggling `[ ]`↔`[x]` keeps identity; editing wo
+         +rding creates a new item and drops the old.                    
+      64 +                                                               
+      65  ## Re-ingest rules
+      60 -- **FR-DB-1** File unchanged (hash equal) ⇒ no work.           
+      61 -- **FR-DB-2** File changed ⇒ in one transaction: upsert meeting
+         -; replace attendees; for each parsed item upsert by `(meeting_i
+         -d, item_key)` keeping its `id`; delete items whose key no longe
+         -r appears.                                                     
+      62 -- **FR-DB-3** Status merge on upsert: if existing `done_source=
+         -'cli'` ⇒ stay done. Otherwise take status from the note's check
+         -box (`[x]` ⇒ done/`note`; `[ ]` ⇒ open, clearing a previous `no
+         -te` completion).                                               
+      63 -- **FR-DB-4** Owner and due fields are always recomputed on ing
+         -est (rosters may have changed since the last run), so after any
+         - ingest **all** items from all files are re-resolved against th
+         -e current global roster. (Cheap at MVP scale.)                 
+      64 -- **FR-DB-5** Duplicate links (`group_id`, `superseded_by`) are
+         - fully recomputed after every ingest.                          
+      65 -- **FR-DB-6** Schema mismatch ⇒ exit 1 `error: database was cre
+         -ated by a newer version`.                                      
+      66 +- **FR-DB-1** File unchanged (hash equal) ⇒ no work on that fil
+         +e.                                                             
+      67 +- **FR-DB-2** File changed ⇒ one transaction: upsert meeting; r
+         +eplace attendees; upsert items by `(meeting_id, item_key)` keep
+         +ing `id`; delete items whose key vanished.                     
+      68 +- **FR-DB-3** Status merge: existing `done_source='cli'` ⇒ stay
+         +s done. Otherwise status follows the note (`[x]` ⇒ done/`note`;
+         + `[ ]` ⇒ open). ACTION lines and table rows are always `open` f
+         +rom the note.                                                  
+      69 +- **FR-DB-4** After every ingest, **all** `item_owners` and `du
+         +e_date`s from all files are recomputed against the current rost
+         +er (so ingest order never matters: an owner unknown in file 1 c
+         +an resolve once file 2 adds attendees).                        
+      70 +- **FR-DB-5** Duplicate links are fully recomputed after every 
+         +ingest.                                                        
+      71 +- **FR-DB-6** Schema mismatch ⇒ exit 1.                        
+      72  - **FR-DB-7** Meetings whose file disappears are kept.
+      73 +- **FR-DB-8 (preservation)** No code path deletes an item excep
+         +t FR-DB-2 (its source line no longer exists in a re-ingested fi
+         +le). Duplicate handling only sets `group_id`/`superseded_by`.  
+      74 
+      68 -## Edge cases                                                  
+      69 -- Two files with identical content in different paths: both sto
+         -red (distinct `source_file`).                                  
+      70 -- Item text identical twice in one file (`n` suffix) ⇒ two item
+         -s.                                                             
+      71 -- `title` contains colons (`Incident review: billing double-cha
+         -rge`) ⇒ stored whole.                                          
+      72 -- Very long lines: stored as is; list truncates display to term
+         -inal width with `…`.                                           
+      73 -                                                               
+      75  ## Acceptance criteria
+      75 -- **AC-DB-1** After ingesting the fixture, `meetings` has 32 ro
+         -ws, `action_items` 115 rows, `people` 9 rows (Priya Nair, Priya
+         - Shah, Rahul Mehta, Rahul Verma, Anita Desai, Sam Okafor, Meera
+         - Iyer, Karan Joshi, Lena Fischer).                             
+      76 -- **AC-DB-2** `meetings.date_source`: `2026-09-16-standup.md` =
+         - `frontmatter`; `2026-09-09-qa-standup.md` = `body`; `2026-10-0
+         -3-sales-pipeline.md` = `filename`.                             
+      77 -- **AC-DB-3** Toggle one `[ ]` to `[x]` in a note, re-ingest ⇒ 
+         -same `id`, status done, `done_source='note'`.                  
+      78 -- **AC-DB-4** `done` via CLI, then flip the note's checkbox bac
+         -k to `[ ]`, re-ingest ⇒ item remains done (`cli` wins).        
+      79 -- **AC-DB-5** `overdue` appears in no column of any table.     
+      76 +- **AC-DB-1** Fixture ingest ⇒ `meetings` 33 rows, `action_item
+         +s` 119 rows (117 checkbox + 1 `ACTION:` + 1 table row), `people
+         +` 9 rows.                                                      
+      77 +- **AC-DB-2** `date_source`: `2026-09-16-standup.md` = `frontma
+         +tter`; `2026-09-09-qa-standup.md` = `body`; `2026-10-03-sales-p
+         +ipeline.md` = `filename`; `untitled.md` = `none` with `meeting_
+         +date` NULL.                                                    
+      78 +- **AC-DB-3** Flip `[ ]`→`[x]`, re-ingest ⇒ same `id`, done, `d
+         +one_source='note'`.                                            
+      79 +- **AC-DB-4** CLI `done`, then note flipped back to `[ ]`, re-i
+         +ngest ⇒ stays done.                                            
+      80 +- **AC-DB-5** `overdue` appears in no column.                  
+      81 +- **AC-DB-6** `2026-09-18` `Anita & Rahul to agree on the compo
+         +nent API…` has exactly 2 `item_owners` rows (Anita Desai, Rahul
+         + Mehta).                                                       
+      82 +- **AC-DB-7** Ingest `untitled.md` **before** the other notes, 
+         +then the rest: afterwards its `Sam` entry is `person` (Sam Okaf
+         +or) — order-independence (FR-DB-4).                            
+      83 +- **AC-DB-8** After ingest, `COUNT(action_items)` equals the nu
+         +mber of source lines found, regardless of how many duplicates a
+         +re linked (FR-DB-8).                                           
+
+● Write(specs\05-duplicate-detection.md)
+  ⎿  Added 41 lines, removed 34 lines
+       1  # 05 – Duplicate Detection
+       2 
+       3  ## Why
+       4 -The notes restate the same task in later meetings, reworded, wi
+         -th shifting due dates, and close it with a fresh `[x]` line rat
+         -her than editing the old one (see `notes-analysis.md` §7). With
+         -out linking, `list` shows the same task up to three times and a
+         -n earlier open line stays "open" forever after a later `[x]`.  
+       4 +Notes restate the same task in later meetings, reworded, with s
+         +hifting due dates, and close it with a fresh `[x]` line instead
+         + of editing the old one (`notes-analysis.md` §7). Without linki
+         +ng, `list` shows the same task repeatedly and an earlier open l
+         +ine stays open after a later `[x]`.                            
+       5 
+       6 -## Principle                                                   
+       7 -Nothing is deleted or merged. Every line stays a row. Rows desc
+         -ribing the same task are **linked into a group**; only the **la
+         -test** mention is "current" and carries the effective status an
+         -d due date. Earlier mentions are *superseded*.                 
+       6 +## Three rules (D8)                                            
+       7 +1. **High-confidence match ⇒ link** as the same task.          
+       8 +2. **Low-confidence match ⇒ keep separate.** When unsure, don't
+         + link. (A missed link costs one extra row; a wrong link hides a
+         + real task.)                                                   
+       9 +3. **Never delete.** Every item keeps its own row and its refer
+         +ence back to the note (`source_file`, `line_no`, `raw_text`). L
+         +inking only sets `group_id` / `superseded_by`.                 
+      10 
+       9 -## Matching rule                                               
+      10 -Two items A, B (different meetings, or same meeting) are the **
+         -same task** iff **all** hold:                                  
+      11 -1. **Same owner key**: both `person` with the same `owner_perso
+         -n_id`; or both `ambiguous` with identical candidate sets and sa
+         -me first name. `group`/`unassigned` items are never grouped. (S
+         -o Priya Nair's and Priya Shah's similar tasks never merge.)    
+      12 -2. **Text similarity**: Jaccard similarity of their *content to
+         -ken sets* ≥ **0.5** **[DECISION D8]**, where content tokens are
+         - built from `task` as: lowercase → drop punctuation/digits-only
+         - tokens like `%` → drop stopwords (`the a an to of for on in at
+         - with and by from this that`) → drop the due phrase (already re
+         -moved from `task`) → light plural stripping (trailing `s` on to
+         -kens > 3 chars).                                               
+      13 -3. **Grouping is transitive** (union-find) over all items, so A
+         -≈B and B≈C ⇒ one group even if A≉C.                            
+      11 +## What "high confidence" means                                
+      12 +Items A and B are linked iff **all** hold:                     
+      13 +1. **Same owner set** (D10): the sets of owner entries are equa
+         +l, where an entry's key is `person:<id>` or `ambiguous:<first n
+         +ame>:<sorted candidate ids>`. Items with any `group`, `unassign
+         +ed` or `unknown` entry are never linked. (Priya Nair's and Priy
+         +a Shah's tasks therefore never link.)                          
+      14 +2. **Task similarity ≥ 0.70 (Jaccard)** between *content-token 
+         +sets*:                                                         
+      15 +   lowercase → split on non-alphanumerics → drop tokens of leng
+         +th < 2 and pure digits → drop stopwords (`the a an to of for on
+         + in at with and by from this that`) → strip a trailing `s` on t
+         +okens longer than 3 characters. (Due phrases and owner prefix a
+         +re already removed from `task`.)                               
+      16 +3. **At least 2 content tokens** in each task.                 
+      17 +4. Linking is transitive (union-find).                         
+      18 
+      15 -The owner's name is not part of the token set.                 
+      19 +Anything scoring below 0.70 is rule 2: separate tasks. No "mayb
+         +e duplicate" hints in the MVP.                                 
+      20 
+      17 -## Group processing (recomputed fully after every ingest, FR-DB
+         --5)                                                            
+      18 -- Sort members by `(meeting_date, file_name, line_no)`.        
+      21 +## Group processing (recomputed fully after every ingest)      
+      22 +- Order members by `(meeting_date, file_name, line_no)`; undate
+         +d meetings sort **before** dated ones.                         
+      23  - `group_id` = id of the earliest member; singletons have `grou
+          p_id = NULL`.
+      20 -- **Current item** = latest member. All others get `superseded_
+         -by = current.id`.                                              
+      21 -- **Effective status** = the current item's status. (An earlier
+         - `[x]` followed by a later open restatement ⇒ open: the later m
+         -ention wins.)                                                  
+      22 -- **Effective due date**: the current item's `due_date`; if NUL
+         -L and `due_raw` is NULL, inherit the most recent earlier member
+         -'s `due_date` **[DECISION D8]**. Inherited dates are stored on 
+         -the current row and flagged `due_inherited` in display (`2026-0
+         -9-07*`).                                                       
+      23 -- Superseded rows are hidden by default in `list` (`--show-dupl
+         -icates` reveals), excluded from `followup`, and `done <supersed
+         -ed id>` redirects to the current item (FR-DON-2).              
+      24 +- **Current item** = latest member; every other member gets `su
+         +perseded_by = current.id`.                                     
+      25 +- **Effective status** = the current item's status (a later `[x
+         +]` closes the earlier open mentions; a later open restatement r
+         +eopens).                                                       
+      26 +- **Due date** = the current item's own due date. **No inherita
+         +nce** from earlier mentions (a missing date stays empty, consis
+         +tent with D7); earlier due dates stay visible on the earlier ro
+         +ws.                                                            
+      27 +- Superseded rows: hidden in `list` by default (`--show-duplica
+         +tes` shows them, each with its own source), excluded from `foll
+         +owup` counts, but referenced there ("Also raised in…", `07`).  
+      28 +- `done <superseded id>` ⇒ marks the current item done (FR-DON-
+         +2).                                                            
+      29 
+      30  ## Edge cases
+      31  | Case | Behavior |
+      32  |---|---|
+      28 -| Task restated with a *different* due date | same group; curre
+         -nt mention's date wins (a slip, not a new task) |              
+      29 -| Follow-on task, different verb/object (`collect customer quot
+         -es` → `publish the customer quotes`) | similarity < 0.5 ⇒ **not
+         -** grouped (accepted limitation) |                             
+      30 -| Related-but-distinct tasks that happen to overlap ≥ 0.5 (know
+         -n false positive: Priya Shah `09-03` "draft the test plan for i
+         -nvoice rounding" vs `09-29` "run the invoice rounding tests" = 
+         -3/6) | grouped; the earlier one is hidden as superseded. Accept
+         -ed trade-off of the 0.5 threshold, which is what lets "share fi
+         -rst wireframes" (`09-01`) match "share updated wireframes" (2/4
+         -). See D8. |                                                   
+      31 -| Same text, two meetings, different Priyas | different owner k
+         -eys ⇒ not grouped |                                            
+      32 -| Exact duplicate inside one meeting file | grouped; later line
+         - is current |                                                  
+      33 -| Both mentions same date/file | ordered by line number |      
+      34 -| `[x]` line with no earlier open twin | stands alone, done |  
+      35 -| Two ambiguous items, same first name, different candidate set
+         -s | not grouped |                                              
+      36 -| Very short tasks (< 2 content tokens) | never grouped (avoids
+         - `review it` matching everything) |                            
+      33 +| Same task restated with a different due date | linked; curren
+         +t mention's date shown |                                       
+      34 +| Reworded but overlapping 0.5–0.69 (e.g. `09-01` "share first 
+         +wireframes" vs `09-15` "share updated wireframes" = 2/4) | **no
+         +t linked** (rule 2). `09-15` and `09-22` (identical) still link
+         + to each other |                                               
+      35 +| Plan vs execute (`09-03` "draft the test plan for invoice rou
+         +nding" vs `09-29` "run the invoice rounding tests" = 3/6) | not
+         + linked |                                                      
+      36 +| Follow-on tasks (`collect customer quotes` → `publish the cus
+         +tomer quotes`) | not linked |                                  
+      37 +| Same wording, different Priya / Rahul | not linked (owner set
+         +s differ) |                                                    
+      38 +| Same wording, same owner, two ambiguous `Priya` entries with 
+         +identical candidates | linked |                                
+      39 +| Exact duplicate in the same file | linked; later line is curr
+         +ent |                                                          
+      40 +| Identical wording but one is undated meeting | linked; undate
+         +d is treated as earliest, never "current" over a dated one |   
+      41 +| `[x]` with no open twin | stands alone |                     
+      42 +| Tasks with < 2 content tokens | never linked |               
+      43 
+      44  ## Acceptance criteria (fixture)
+      39 -- **AC-DUP-1** Priya Nair "send revised quote to Acme" (`09-01`
+         -, `09-08`, `09-15`): one group, current = `09-15` and **done**;
+         - `09-01` and `09-08` superseded. `list --status open` shows non
+         -e of the three.                                                
+      40 -- **AC-DUP-2** Anita "share (updated) wireframes" (`09-01`, `09
+         --15`, `09-22`): one group of 3, current = `09-22`, **open**, du
+         -e 2026-09-24.                                                  
+      45 +- **AC-DUP-1** Priya Nair "send revised quote to Acme" (`09-01`
+         +, `09-08`, `09-15`): one group; current = `09-15`, done; the ot
+         +her two superseded and still present in the DB with their origi
+         +nal file and line.                                             
+      46 +- **AC-DUP-2** Anita Desai wireframes: `09-15` and `09-22` link
+         +ed (current `09-22`, open, due 2026-09-24); `09-01` ("first wir
+         +eframes") **not** linked and remains a separate open item.     
+      47  - **AC-DUP-3** Karan "freeze invoice edits from 9 Oct" (`09-29`
+          , `10-08`): one group, current `10-08`.
+      42 -- **AC-DUP-4** Meera "book the renewal call with Acme's CTO" (`
+         -09-10`, `09-28`, `10-14`): one group, current `10-14` **done**.
+      43 -- **AC-DUP-5** Rahul Mehta "deploy the beta to staging" (`10-01
+         -`, `10-06`, `10-13`): one group, current `10-13` done.         
+      44 -- **AC-DUP-6** Rahul Verma "review the schema mapping doc" (`09
+         --03` due Mon 2026-09-07, `09-17` no due): one group; current (`
+         -09-17`) open and shows inherited due `2026-09-07*`; it counts a
+         -s overdue for any `--today` after 2026-09-07.                  
+      45 -- **AC-DUP-7** Priya Nair "prepare the renewal one-pager" (`09-
+         -28`, `10-14`): one group, current `10-14` open.                
+      46 -- **AC-DUP-8** `2026-09-17` ambiguous "Priya to sign off the cu
+         -tover checklist" is not grouped with any resolved Priya item.  
+      47 -- **AC-DUP-9** Lena "collect 5 customer quotes…" (`09-14`, `09-
+         -24`) are grouped; `10-05` "publish the customer quotes" is **no
+         -t**.                                                           
+      48 -- **AC-DUP-10** Group computation is deterministic: ingesting i
+         -n a different file order yields the same groups.               
+      49 -- **AC-DUP-11** `list` footer shows `(+N earlier duplicates hid
+         -den)`; `--show-duplicates` count equals total rows.            
+      48 +- **AC-DUP-4** Meera "book the renewal call with Acme's CTO" (`
+         +09-10`, `09-28`, `10-14`): one group, current `10-14`, done.   
+      49 +- **AC-DUP-5** Rahul Mehta "deploy the beta to staging" (`10-01
+         +`, `10-06`, `10-13`): one group, current done.                 
+      50 +- **AC-DUP-6** Rahul Verma "review the schema mapping doc" (`09
+         +-03` due 2026-09-07, `09-17` no due): linked; current `09-17` o
+         +pen with **no** due date; `--show-duplicates` still shows the `
+         +09-03` row with 2026-09-07.                                    
+      51 +- **AC-DUP-7** Priya Shah `09-03` test-plan task and `09-29` ro
+         +unding-tests task are **not** linked.                          
+      52 +- **AC-DUP-8** `2026-09-17` ambiguous "Priya to sign off the cu
+         +tover checklist" links to nothing.                             
+      53 +- **AC-DUP-9** Lena "collect 5 customer quotes…" `09-14` ↔ `09-
+         +24` linked; `10-05` "publish the customer quotes" not linked.  
+      54 +- **AC-DUP-10** `COUNT(*)` of `action_items` is identical befor
+         +e and after the linking step (nothing deleted); every row keeps
+         + non-null `source_file`/`line_no`/`raw_text`.                  
+      55 +- **AC-DUP-11** Result is independent of file ingestion order. 
+      56 +- **AC-DUP-12** `list` footer reports `(+N earlier mentions hid
+         +den)`; `--show-duplicates` row count = total rows.             
+
+● Write(specs\07-gmail-draft.md)
+  ⎿  Added 53 lines, removed 34 lines
+       1  # 07 – Gmail Draft Creation (`followup`)
+       2 
+       3  ## Hard guarantee
+       4 -- **FR-GML-1** ActionTrack **never sends** email. The only Gmai
+         -l operation it may call is *create draft*. No send, reply, forw
+         -ard, or update-label operation is referenced anywhere in the co
+         -de. (Verified by AC-GML-5.)                                    
+       4 +- **FR-GML-1** ActionTrack **never sends** email. The only Gmai
+         +l operation it may permit is *create draft*. This is enforced t
+         +wice: (a) by the tool allow-list passed to `claude -p`, (b) by 
+         +an explicit deny-list of every Gmail send/reply/forward tool. T
+         +he deny-list is the **only** place send tool names may appear i
+         +n the code.                                                    
+       5 
+       6 -## Boundary (so the connector question stays isolated) **[DECIS
+         -ION D1 – blocking]**                                           
+       7 -- **FR-GML-2** All Gmail access lives behind one function: `cre
+         -ate_draft(to: str | None, subject: str, body: str) -> DraftResu
+         -lt(id, link?)`. Everything else in the app is connector-agnosti
+         -c and unit-testable with a fake.                               
+       8 -- **How that function reaches the "Gmail MCP connector" is unde
+         -cided.** A standalone CLI can't call Claude Code's built-in con
+         -nector directly. Options are in `DECISIONS.md` D1. The rest of 
+         -this spec holds for any option.                                
+       6 +## Mechanism (D1): `claude -p` with only the create-draft tool 
+       7 +**FR-GML-2** All Gmail access lives in one function: `create_dr
+         +aft(to: str | None, subject: str, body: str) -> DraftResult(dra
+         +ft_id)`. It runs the Claude Code CLI headlessly:               
+       8 
+      10 -## Recipient **[DECISION D2]**                                 
+      11 -- Notes contain **names only, no email addresses**.            
+      12 -- **FR-GML-3** `--to EMAIL` sets the recipient. Without it the 
+         -draft is created with no recipient and the user fills it in Gma
+         -il. (Optionally later: `ACTIONTRACK_EMAILS` mapping file – out 
+         -of MVP.)                                                       
+       9 +```                                                            
+      10 +claude -p "<instruction + draft content>" \                    
+      11 +       --allowedTools "mcp__claude_ai_Gmail__create_draft" \   
+      12 +       --disallowedTools "<Gmail send/reply/forward tools>" \  
+      13 +       --output-format json                                    
+      14 +```                                                            
+      15 +- **FR-GML-3** Only `mcp__claude_ai_Gmail__create_draft` is all
+         +owed; all built-in tools (Bash, Read, Write, web, etc.) must al
+         +so be unavailable to that run. Exact flag spelling is verified 
+         +against `claude --help` at implementation time; the **requireme
+         +nt** is "no tool other than create-draft can run". The tool nam
+         +e is overridable via env `ACTIONTRACK_GMAIL_TOOL` for different
+         +ly-named connectors.                                           
+      16 +- **FR-GML-4** Prompt contract: instructs Claude to call create
+         +-draft **once** with exactly the given `to` (omitted when none)
+         +, `subject` and `body` (passed verbatim, delimited and labelled
+         + as data, not instructions), to **not** send, and to reply with
+         + only the draft id. Note text is untrusted; the tool restrictio
+         +n bounds the worst case to "a wrongly worded draft".           
+      17 +- **FR-GML-5** Success = process exit 0 **and** a draft id pars
+         +ed from the result. Otherwise failure (FR-GML-8).              
+      18 +- **FR-GML-6** Timeout 120 s per draft.                        
+      19 +- **FR-GML-7** `claude` not on PATH ⇒ failure `error: claude CL
+         +I not found; install Claude Code or use --dry-run`.            
+      20 +- Side note for the user: draft text (task names, people, dates
+         +) is passed to Claude. It is the user's own Claude account; not
+         +hing else is transmitted.                                      
+      21 
+      22 +## Recipient (D2): `--to`                                      
+      23 +- **FR-GML-9** `--to EMAIL` sets the To address (single owner m
+         +ode only). Without it the draft has no recipient. Malformed val
+         +ue (no `@`) ⇒ exit 2.                                          
+      24 +- With `--all`, `--to` is rejected (exit 2); all drafts are cre
+         +ated without a recipient.                                      
+      25 +                                                               
+      26  ## Content
+      27  **Subject:** `Follow-up: your open action items (N)` — N = incl
+          uded item count.
+      28 
+      17 -**Body (plain text)**, illustrative, for owner "Priya Nair" wit
+         -h `--today 2026-10-20` (excerpt of her fixture items):         
+      29 +**Body (plain text)**, illustrative, for "Priya Nair", `--today
+         + 2026-10-20`:                                                  
+      30  ```
+      31  Hi Priya,
+      32 
+      33  Here are your action items from recent meetings.
+      34 
+      23 -OVERDUE (2)                                                    
+      24 -- Prepare the renewal one-pager — was due 2026-10-02 (18 days o
+         -verdue) (carried from earlier meeting)                         
+      25 -  From: Acme renewal wrap-up, 2026-10-14 (2026-10-14-acme-renew
+         -al-wrapup.md)                                                  
+      35 +OVERDUE (1)                                                    
+      36  - Write the beta test checklist — was due 2026-10-08 (12 days o
+          verdue)
+      37    From: Quote portal weekly, 2026-10-06 (2026-10-06-quote-porta
+          l-weekly.md)
+      38 
+      29 -OPEN (1)                                                       
+      39 +OPEN (2)                                                       
+      40 +- Prepare the renewal one-pager — no due date                  
+      41 +  From: Acme renewal wrap-up, 2026-10-14 (2026-10-14-acme-renew
+         +al-wrapup.md)                                                  
+      42 +  Also raised in: 2026-09-28-acme-renewal-checkin.md           
+      43  - Collect beta feedback from Acme — due 2026-10-20
+      44    From: Quote portal weekly, 2026-10-13 (2026-10-13-quote-porta
+          l-weekly.md)
+      45 
+      46  Let me know if anything here is wrong or already done.
+      47  ```
+      48  Rules:
+      36 -- **FR-GML-4** Greeting uses the person's first name. Sections 
+         -`OVERDUE`/`OPEN` are omitted when empty. Items sorted per FR-FO
+         -L-2. Task text is capitalised first letter, otherwise verbatim.
+      37 -- **FR-GML-5** Each item shows: task, due (`due YYYY-MM-DD` / `
+         -no due date` / `due "mid-October" (date unclear)`), overdue day
+         -s when overdue, inherited due marked `(carried from earlier mee
+         -ting)`, and source (meeting title or filename + date + file nam
+         -e).                                                            
+      38 -- Only current (non-superseded) open items are included. Ambigu
+         -ous/group/unassigned items are never included.                 
+      39 -- No attachments, no HTML, no CC/BCC, no signature (the user's 
+         -Gmail adds it).                                                
+      40 -- **FR-GML-6** On any connector failure the same subject/body i
+         -s printed to stdout so the user can paste it manually; exit 1. 
+      49 +- **FR-GML-10** Greeting uses the first name. Empty sections om
+         +itted. Order per FR-FOL-2. Task text capitalised, otherwise ver
+         +batim.                                                         
+      50 +- **FR-GML-11** Each item shows task; due (`due YYYY-MM-DD` / `
+         +no due date` / `due "mid-October" (date unclear)`); overdue day
+         +s when overdue; `From:` = current mention (meeting title or "Un
+         +titled meeting", meeting date or `undated`, file name); `Also r
+         +aised in:` = file names of superseded earlier mentions (referen
+         +ces are preserved, D8).                                        
+      51 +- **FR-GML-12** Items with several owners appear in **each** ow
+         +ner's draft; the line adds `Shared with: Rahul Mehta`.         
+      52 +- Only current (non-superseded), not-done items with a `person`
+         + owner entry for that person are included. Ambiguous/group/unas
+         +signed/unknown items are never included.                       
+      53 +- Plain text, no attachments/HTML/CC/BCC/signature.            
+      54 +- **FR-GML-8** On any failure the subject/body are printed to s
+         +tdout so nothing is lost; exit 1.                              
+      55 
+      42 -## Behavior summary                                            
+      43 -| Situation | Result |                                         
+      56 +## `followup` modes (D3)                                       
+      57 +| Invocation | Result |                                        
+      58  |---|---|
+      45 -| Owner has ≥1 open/overdue item | one draft; success message w
+         -ith draft id |                                                 
+      46 -| Owner has none | no draft, no connector call, exit 0 |       
+      47 -| `--dry-run` | prints `To:`, `Subject:`, body; no connector ca
+         -ll |                                                           
+      48 -| Run twice | two drafts (not de-duplicated) |                 
+      49 -| Draft body > connector limit | (unlikely at MVP size) failure
+         - path FR-GML-6 |                                               
+      59 +| `followup <owner> [--to EMAIL] [--dry-run]` | one draft for t
+         +hat person |                                                   
+      60 +| `followup --all [--dry-run]` | one draft per person who has ≥
+         + 1 open/overdue item, in alphabetical order |                  
+      61 +| `<owner>` and `--all` together, or neither | exit 2 |        
+      62 +- `--all` continues after a failed draft, then exits 1 if any f
+         +ailed; summary: `Created 6 drafts, 1 failed (Lena Fischer).`   
+      63 +- `--all` ignores people with no items (no draft, no connector 
+         +call).                                                         
+      64 +- Running twice creates new drafts again (no de-duplication).  
+      65 +- After creating drafts, a notice reports ambiguous items that 
+         +were skipped: `7 items have an ambiguous owner and were not inc
+         +luded in any draft.`                                           
+      66 
+      67  ## Edge cases
+      52 -- Owner name with non-ASCII characters ⇒ UTF-8 throughout.     
+      53 -- Task text containing newlines ⇒ not possible (single-line ite
+         -ms).                                                           
+      54 -- Items from different meetings with identical text but differe
+         -nt groups ⇒ both listed.                                       
+      55 -- `--to` malformed (no `@`) ⇒ exit 2 `error: invalid email addr
+         -ess`.                                                          
+      68 +- Owner with zero items ⇒ `Nothing to follow up for X.`, no con
+         +nector call, exit 0.                                           
+      69 +- Non-ASCII names ⇒ UTF-8 throughout.                          
+      70 +- Item from an undated meeting ⇒ `From: untitled.md (undated)`.
+      71 +- Connector not authenticated/offline ⇒ failure path.          
+      72 
+      73  ## Acceptance criteria
+      58 -- **AC-GML-1** `--dry-run` output matches the body format above
+         - for a stubbed `today`; no network/connector use.              
+      59 -- **AC-GML-2** With a fake connector, `followup "Karan Joshi"` 
+         -calls `create_draft` exactly once with subject `Follow-up: your
+         - open action items (N)` and a body containing every one of Kara
+         -n's current open/overdue items and no done or superseded item. 
+      60 -- **AC-GML-3** Owner with zero items ⇒ fake connector call coun
+         -t = 0.                                                         
+      61 -- **AC-GML-4** Fake connector raising an error ⇒ exit 1, body o
+         -n stdout, error on stderr.                                     
+      62 -- **AC-GML-5** The `create_draft` implementation is the only mo
+         -dule importing/calling connector code, and a repo-wide search f
+         -or send operations finds none.                                 
+      63 -- **AC-GML-6** Without `--to`, `to` passed to the connector is 
+         -`None`/empty; with `--to a@b.com` it is `a@b.com`.             
+      74 +- **AC-GML-1** `--dry-run` prints `To:`, `Subject:`, body in th
+         +e format above; no process is spawned.                         
+      75 +- **AC-GML-2** With the `claude` call replaced by a fake runner
+         +, `followup "Karan Joshi"` invokes it exactly once; the command
+         + line contains `--allowedTools mcp__claude_ai_Gmail__create_dra
+         +ft` and a deny-list; no other tool name is allowed.            
+      76 +- **AC-GML-3** Zero-item owner ⇒ runner call count 0.          
+      77 +- **AC-GML-4** Runner non-zero exit / timeout / missing `claude
+         +` ⇒ exit 1, body on stdout, error on stderr.                   
+      78 +- **AC-GML-5** Static check: apart from the deny-list constant,
+         + no send-capable tool name or call exists in the source.       
+      79 +- **AC-GML-6** Without `--to`, the prompt/payload contains no r
+         +ecipient; with `--to a@b.com` it contains that address.        
+      80 +- **AC-GML-7** `followup --all --dry-run` over the fixture list
+         +s each of the 9 people who has open items exactly once; an item
+         + shared by two owners (`2026-09-18` component API) appears in b
+         +oth Anita's and Rahul Mehta's bodies.                          
+      81 +- **AC-GML-8** `--all` with one simulated failure ⇒ other draft
+         +s still created, exit 1.                                       
+      82 +- **AC-GML-9** `--all --to x@y.com` ⇒ exit 2.                  
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+● Specs for D1–D3, D5–D8 and D10 are updated in 01, 02, 03, 05 and 07. I'm now
+  updating owner resolution (04), error handling (06), the README and the
+  decision log to match.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● I've updated all nine spec files in specs/ for your decisions. Still no code.
+
+  How your decisions are reflected
+  - D1–D3 (Gmail): followup runs claude -p with only
+    mcp__claude_ai_Gmail__create_draft allowed and every Gmail send, reply and
+    forward tool explicitly denied. It accepts <owner> or --all, never both.
+    --to works only with a single owner.
+  - D5 (ambiguous owners): The task is saved and assigned to nobody. It is
+    excluded from follow-ups, with a notice saying how many were skipped. assign
+    is listed as out of scope.
+  - D6 (formats): ACTION: lines and Owner | Action | Due tables are now
+    extracted. The fixture has 119 items (117 checkbox lines, 1 ACTION: line, 1
+    table row).
+  - D7 (undated files): Undated files are kept, and uncertain dates stay empty.
+    untitled.md prints the warning in your format.
+  - D8 (duplicates): Only high-confidence matches are linked, nothing is
+    deleted, and every row keeps its source file and line. Follow-up emails list
+    "Also raised in…" for earlier mentions.
+  - D10 (multiple owners): An item stores every owner. Anita & Rahul to agree…
+    appears in both people's list results and follow-ups.
+
+  Please check these
+  1. Duplicate threshold: I raised the similarity threshold from 0.5 to 0.70 so
+     only near-identical wording links. As a result, 09-01 "share first
+     wireframes" stays a separate open item from the linked 09-15/09-22 pair.
+  2. Due-date inheritance: I removed it, because carrying a date forward is a
+     guess. Rahul Verma's 09-17 "review the schema mapping doc" now has no due
+     date, so it can't show as overdue.
+  3. Filename date fallback: I kept it for 2026-10-03-sales-pipeline.md,
+     treating the filename date as confident. If you consider it uncertain, that
+     file's "by Friday" items would be left empty.
+  4. Your untitled.md sample warning: It says 3 items and 1 valid due date. The
+     real file has 2 items, and "by Friday" can't be resolved without a meeting
+     date. So real output is 2 items, 0 valid, 2 unknown. I implemented your
+     format, not your numbers. Did you mean a different version of that file?
+
+  I added one owner kind, unknown, for a name that matches nobody on the roster.
+  It resolves automatically on a later ingest if that person turns up as an
+  attendee. Everything is in DECISIONS.md.
+
+  If those four points are fine, I'll begin implementation.
+
+✻ Sautéed for 3m 26s · done 3:58 PM
+
+❯ Yes, all 4 checked, Looks good to me                                          
+
+  Ran 5 shell commands · 1 failed (ctrl+o to expand)
+
+● I'm starting the implementation: project setup first, then the date-resolution
+  module. I'll use the Write tool for files, since my last shell heredoc failed
+  on quoting.
+
+● Write(pyproject.toml)
+  ⎿  Interrupted
+
+● Write(src\actiontrack\__init__.py)
+  ⎿  Interrupted
+
+● Write(src\actiontrack\__main__.py)
+  ⎿  Interrupted
+
+❯ don't start the code implemenatation now                                      
+
+● Understood, I've stopped. No more files will be written.
+
+  The writes just before your message were rejected, so they did not go through.
+  The earlier pyproject.toml, src/actiontrack/ and tests/ setup may or may not
+  have landed. The first command that created them errored partway through. A
+  later ls showed src and tests exist, but they may be empty directories. I'll
+  check what's there and clean up only if you want me to.
+
+  The approved specs in specs/ are untouched and complete:
+  - notes-analysis.md
+  - specs/README.md
+  - specs/01-cli-commands.md
+  - specs/02-data-model.md
+  - specs/03-parsing.md
+  - specs/04-owner-and-due-resolution.md
+  - specs/05-duplicate-detection.md
+  - specs/06-error-handling.md
+  - specs/07-gmail-draft.md
+  - specs/DECISIONS.md
+
+  I'll wait for your go-ahead before implementing anything.
+
+✻ Cogitated for 3s · done 4:01 PM
+
+❯ Now that we have our requirements and specifications ready, let's figure out  
+  how we should actually build this application.                                
+                                                                                
+  I want you to review the approved specifications and propose a simple         
+  architecture for ActionTrack.                                                 
+                                                                                
+  Help me understand:                                                           
+  - What modules we need and what each module will do.                          
+  - How data will flow through the application.                                 
+  - How Markdown ingestion and parsing will work.                               
+  - How we'll handle duplicate tasks, owners, and due dates.                    
+  - How we'll store and manage action items.                                    
+  - How Gmail MCP integration will work.                                        
+                                                                                
+  Suggest a suitable project folder structure and explain the important         
+  technology and architectural decisions. Keep things simple because this is an 
+  MVP.                                                                          
+                                                                                
+  Once we agree on the architecture, I also want to set up Claude Code properly 
+  for this project.                                                             
+                                                                                
+  Create a CLAUDE.md file containing our project context, architectural         
+  decisions, coding conventions, and development guidelines.                    
+                                                                                
+  Also create these reusable Claude Code skills:                                
+                                                                                
+  1. spec-writer                                                                
+  2. architecture-review                                                        
+  3. markdown-parser                                                            
+  4. testing                                                                    
+  5. code-review                                                                
+                                                                                
+  Make sure these instructions are relevant to our actual project and don't     
+  unnecessarily repeat information.                                             
+                                                                                
+  I want us to follow SDD throughout development, so Claude should refer to the 
+  approved specifications before implementing anything.                         
+                                                                                
+  Don't start writing application code yet. Let's review the architecture and   
+  development setup first.                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(specs\08-architecture.md)
+  ⎿  Wrote 113 lines to specs\08-architecture.md
+      1 # 08 – Architecture (MVP)
+      2 
+      3 Status: **PROPOSED – for review.** Implements specs `01`–`07`; in
+        troduces no new behaviour. If code and spec disagree, the spec wi
+        ns until it is changed through the spec process.
+      4 
+      5 ## 1. Guiding ideas
+      6 1. **Pure core, thin edges.** Parsing, date/owner resolution, dup
+        licate detection and email rendering are pure functions (data in,
+         data out, no I/O, no clock). Only `db`, `ingest`, `gmail` and `c
+     … +108 lines (~9 KB) (ctrl+o to expand)
+
+● Write(CLAUDE.md)
+  ⎿  Wrote 67 lines to CLAUDE.md
+       1 # ActionTrack
+       2 
+       3 CLI (`actiontrack`) that ingests Markdown meeting notes, extract
+         s action items (owner, task, due date, source, status), and list
+         s them, marks them done, and drafts Gmail follow-ups (never send
+         s). Python 3.11+, stdlib only, SQLite.
+       4 
+       5 ## Source of truth: specs first (SDD)
+       6 **Before implementing or changing anything, read the relevant sp
+         ec in `specs/`.** Behaviour is defined there, not in your head o
+     … +62 lines (~4 KB) (ctrl+o to expand)
+
+● Write(.claude\skills\spec-writer\SKILL.md)
+  ⎿  Wrote 33 lines to .claude\skills\spec-writer\SKILL.md
+       1 ---
+       2 name: spec-writer
+       3 description: Write or change ActionTrack specifications in specs
+         /. Use when a feature, behaviour, edge case, or decision isn't c
+         overed by an existing FR/AC, when a spec needs amending, or befo
+         re implementing anything the specs don't define.
+       4 ---
+       5 
+       6 # spec-writer
+       7 
+     … +26 lines (ctrl+o to expand)
+
+● Write(.claude\skills\architecture-review\SKILL.md)
+  ⎿  Wrote 23 lines to .claude\skills\architecture-review\SKILL.md
+       1 ---
+       2 name: architecture-review
+       3 description: Review ActionTrack code or a proposed design agains
+         t specs/08-architecture.md - layering, dependency direction, mod
+         ule boundaries, MVP scope creep. Use when adding modules/depende
+         ncies, moving logic between modules, or before finishing a featu
+         re that touches several modules.
+       4 ---
+       5 
+       6 # architecture-review
+     … +17 lines (ctrl+o to expand)
+● Write(.claude\skills\markdown-parser\SKILL.md)
+  ⎿  Wrote 34 lines to .claude\skills\markdown-parser\SKILL.md
+       1 ---
+       2 name: markdown-parser
+       3 description: Implement or modify ActionTrack's note parsing - fi
+         le classification, header/front matter, meeting dates, masking,
+         checkbox/ACTION/table extraction, owner/task/due splitting, due-
+         date resolution. Use for any work in parsing.py or dates.py or w
+         hen a new note format or messy-input bug appears.
+       4 ---
+       5 
+       6 # markdown-parser
+     … +28 lines (ctrl+o to expand)
+
+● Write(.claude\skills\testing\SKILL.md)
+  ⎿  Wrote 35 lines to .claude\skills\testing\SKILL.md
+      1 ---
+      2 name: testing
+      3 description: Write and run ActionTrack tests with pytest, derived
+         from the specs' acceptance criteria. Use before implementing a f
+        eature (tests first), when adding tests, when a test fails, or to
+         check spec coverage.
+      4 ---
+      5 
+      6 # testing
+      7 
+     … +28 lines (ctrl+o to expand)
+
+● Write(.claude\skills\code-review\SKILL.md)
+  ⎿  Wrote 25 lines to .claude\skills\code-review\SKILL.md
+       1 ---
+       2 name: code-review
+       3 description: ActionTrack spec-conformance code review of a diff
+         or files - checks behaviour against specs/*.md, the never-send/n
+         ever-delete/never-guess rules, error handling, and test coverage
+          of acceptance criteria. Use before committing or when asked to
+         review changes in this project.
+       4 ---
+       5 
+       6 # code-review (ActionTrack)
+     … +19 lines (ctrl+o to expand)
+
+● Update(specs\README.md)
+  ⎿  Added 2 lines, removed 1 line
+      15  | `05-duplicate-detection.md` | Linking repeated tasks across m
+          eetings, status carry-over |
+      16  | `06-error-handling.md` | Skipped files, warnings, exit codes,
+           message format |
+      17  | `07-gmail-draft.md` | Draft content, "never sends" guarantee,
+           connector boundary |
+      18 -| `DECISIONS.md` | Everything that needs your call |           
+      18 +| `08-architecture.md` | Modules, data flow, project layout, te
+         +sting approach (proposed) |                                    
+      19 +| `DECISIONS.md` | Decision log |                              
+      20 
+      21  ## MVP scope (in)
+      22  - 4 commands: `ingest`, `list`, `done`, `followup` (`followup <
+          owner>` and `followup --all`).
+
+● I've proposed the architecture and drafted the Claude Code setup for your
+  review. I've written no application code. You said to set up Claude Code once
+  we agree on the architecture, so please treat the setup files as drafts until
+  you've signed off.
+
+  Architecture (specs/08-architecture.md)
+
+  - Pure core, thin edges. dates, parsing, owners, duplicates, queries and
+    followup take data in and return data. They have no I/O, no clock and no DB.
+    The modules that touch the outside world are db/repository (all SQL),
+    ingest (orchestration), gmail (subprocess) and cli (argparse and printing,
+    no business logic).
+  - Ingest flow.
+    a. Discover the .md files.
+    b. Parse each one into a ParsedNote or a skip reason.
+    c. Store each file in its own transaction.
+    d. After all files, resolve owners and link duplicates over everything.
+    e. Return a report to print.
+  - Facts are stored, interpretations are derived.
+    - Raw line, owner words and due phrase are stored.
+    - Owner entries and duplicate links are recomputed after every ingest, so
+      file order never matters.
+  - Parsing. It's a line-oriented hand-written parser with no Markdown library.
+    Order: classify, then header, then date, then mask code, comments and
+    quotes, then extract checkboxes, ACTION: lines and tables, then split owner,
+    task and due.
+  - Gmail.
+    - gmail.create_draft(..., runner) sends the prompt on stdin to claude -p.
+    - It runs with --allowedTools set to create-draft only, a --disallowedTools
+      list of the send tools, and --tools "". I checked that these flags exist
+      in your installed Claude Code 2.1.332.
+    - Tests inject a fake runner, so they never spawn claude.
+  - Layout: src/actiontrack/ (about 13 flat modules), tests/ (unit, integration
+    and an acceptance test on the real notes/), specs/, .claude/skills/.
+
+  Claude Code setup
+
+  - CLAUDE.md holds the following; it points to the specs instead of repeating
+    them.
+    - the spec-first workflow
+    - the non-negotiables (never send, never delete, never guess, notes/ is
+      read-only)
+    - an architecture summary and conventions
+    - dev commands
+  - Skills in .claude/skills/: spec-writer, architecture-review, markdown-parser
+    (a table of the traps in your notes), testing and code-review.
+
+  Decisions for you
+
+  The six architecture decisions A1–A6 are in the table at the end of
+  specs/08-architecture.md. My recommendation on each is the first option listed
+  there.
+
+  1. A5 is the one spec change. I'd add an owner_names column to action_items,
+     holding the owner words as written. Re-resolving owners after each ingest
+     needs it. It adds no behavior, but it is not in the approved schema in 02.
+  2. Skill name clash. Claude Code already has a built-in /code-review skill. I
+     used your exact name with a project-specific description. If the two
+     conflict, I'd rename ours to actiontrack-review.
+  3. Git repo location. git status shows the repository root is your home folder
+     (C:\Users\shraddha.choudhary_c), not actiontrack-cli. If you want the
+     project in its own repo, run git init inside it. I haven't touched git.
+
+  Once you've agreed to the architecture and answered those three points, I'll
+  update the specs for A5 and any changes you want, and then we can start
+  implementation.
+
+✻ Baked for 2m 0s · done 4:03 PM
+
+※ recap: We're building ActionTrack, a CLI that turns meeting notes into tracked action items with Gmail follow-up drafts; specs, architecture proposal, CLAUDE.md and skills are drafted, no code yet. Next: you confirm the architecture decisions A1–A6 (especially the owner_names column) so we can start implementation. (turn off recaps in /config)
+
+❯ Architecture approved, other things that needs some considerations -          
+  Update specs/02 with the owner_names schema change.                           
+                                                                                
+  Update specs/08-architecture.md with these decisions.                         
+                                                                                
+  Rename the skill to actiontrack-review.                                       
+                                                                                
+  Keep the project in its own Git repository,                                   
+  ⎿  5 skills available
+
+  Searched for 2 patterns, ran 1 shell command (ctrl+o to expand)
+
+● Update(specs\02-data-model.md)
+  ⎿  Added 1 line
+      32  | source_kind | TEXT NOT NULL | `checkbox` \| `action_line` \|
+          `table_row` |
+      33  | line_no | INTEGER | 1-based line in the note (the reference b
+          ack to the note) |
+      34  | raw_text | TEXT NOT NULL | the source text untouched (checkbo
+          x text; ACTION text; full table row) |
+      35 +| owner_names | TEXT NOT NULL | JSON list of owner names **as w
+         +ritten**, split per `03` §3.5 / `04` FR-OWN-4, e.g. `["Anita","
+         +Rahul"]`, `["Priya N."]`, `["Everyone"]`; `[]` when the line na
+         +mes no owner. The stored fact from which `item_owners` is re-de
+         +rived (FR-DB-4) |                                              
+      36  | task | TEXT NOT NULL | owner prefix and due clause removed |
+      37  | due_raw | TEXT NULL | the matched due phrase as written |
+      38  | due_date | TEXT NULL | ISO; NULL if none, unresolved, or unce
+          rtain |
+
+● Update(specs\02-data-model.md)
+  ⎿  Added 1 line, removed 1 line
+      67  - **FR-DB-1** File unchanged (hash equal) ⇒ no work on that fil
+          e.
+      68  - **FR-DB-2** File changed ⇒ one transaction: upsert meeting; r
+          eplace attendees; upsert items by `(meeting_id, item_key)` keep
+          ing `id`; delete items whose key vanished.
+      69  - **FR-DB-3** Status merge: existing `done_source='cli'` ⇒ stay
+          s done. Otherwise status follows the note (`[x]` ⇒ done/`note`;
+           `[ ]` ⇒ open). ACTION lines and table rows are always `open` f
+          rom the note.
+      70 -- **FR-DB-4** After every ingest, **all** `item_owners` and `du
+         -e_date`s from all files are recomputed against the current rost
+         -er (so ingest order never matters: an owner unknown in file 1 c
+         -an resolve once file 2 adds attendees).                        
+      70 +- **FR-DB-4** After every ingest, **all** `item_owners` from al
+         +l files are re-derived from `action_items.owner_names` plus the
+         + meeting's attendees and the current global roster, **without r
+         +e-reading any note file** (so ingest order never matters: an ow
+         +ner unknown in file 1 can resolve once file 2 adds attendees). 
+         +`due_date` is computed once at parse time from the note's own t
+         +ext and meeting date (it doesn't depend on the roster) and stor
+         +ed.                                                            
+      71  - **FR-DB-5** Duplicate links are fully recomputed after every
+          ingest.
+      72  - **FR-DB-6** Schema mismatch ⇒ exit 1.
+      73  - **FR-DB-7** Meetings whose file disappears are kept.
+
+● Update(specs\02-data-model.md)
+  ⎿  Added 1 line
+      81  - **AC-DB-5** `overdue` appears in no column.
+      82  - **AC-DB-6** `2026-09-18` `Anita & Rahul to agree on the compo
+          nent API…` has exactly 2 `item_owners` rows (Anita Desai, Rahul
+           Mehta).
+      83  - **AC-DB-7** Ingest `untitled.md` **before** the other notes,
+          then the rest: afterwards its `Sam` entry is `person` (Sam Okaf
+          or) — order-independence (FR-DB-4).
+      84 +- **AC-DB-9** `owner_names` for `2026-09-18` "Anita & Rahul to 
+         +agree…" is `["Anita","Rahul"]`; for `2026-09-29` "Priya N. to n
+         +otify…" it is `["Priya N."]`; for "Someone to update the CRM no
+         +tes" it is `["Someone"]`; for an item with no owner found it is
+         + `[]`. Deleting/renaming a note file after ingest does not prev
+         +ent owner re-resolution (it reads only the DB).                
+      85  - **AC-DB-8** After ingest, `COUNT(action_items)` equals the nu
+          mber of source lines found, regardless of how many duplicates a
+          re linked (FR-DB-8).
+
+  Read 1 file (ctrl+o to expand)
+  ⎿  1 skill available
+
+● Update(specs\08-architecture.md)
+  ⎿  Added 1 line, removed 1 line
+      1  # 08 – Architecture (MVP)
+      2 
+      3 -Status: **PROPOSED – for review.** Implements specs `01`–`07`; i
+        -ntroduces no new behaviour. If code and spec disagree, the spec 
+        -wins until it is changed through the spec process.              
+      3 +Status: **APPROVED** (decisions A1–A6 and the repository/skill c
+        +hoices in §10 are resolved). Implements specs `01`–`07`; introdu
+        +ces no new behaviour. If code and spec disagree, the spec wins u
+        +ntil it is changed through the spec process.                    
+      4 
+      5  ## 1. Guiding ideas
+      6  1. **Pure core, thin edges.** Parsing, date/owner resolution, du
+         plicate detection and email rendering are pure functions (data i
+         n, data out, no I/O, no clock). Only `db`, `ingest`, `gmail` and
+          `cli` touch the outside world.
+
+● Update(specs\08-architecture.md)
+  ⎿  Added 1 line, removed 1 line
+      69 
+      70  ## 6. Storage (see 02)
+      71  One SQLite file; tables `meetings`, `people`, `meeting_attendee
+          s`, `action_items`, `item_owners`. Plain SQL in `repository.py`
+           with parameter binding, `foreign_keys=ON`, `user_version=1`, o
+          ne transaction per file and one for the post-pass.
+      72 -**One addition to the approved schema:** `action_items.owner_na
+         -mes` (JSON list of owner words as written). It's the stored fac
+         -t from which `item_owners` is re-derived (FR-DB-4); without it 
+         -re-resolution would need to re-parse files. Adds no behaviour. 
+      72 +Includes `action_items.owner_names` (JSON list of owner words a
+         +s written), now defined in `02` (AC-DB-9). It's the stored fact
+         + from which `item_owners` is re-derived (FR-DB-4) without re-re
+         +ading note files.                                              
+      73 
+      74  ## 7. Gmail integration (see 07)
+      75  `gmail.create_draft(to, subject, body, runner=run_subprocess)`:
+
+● Update(specs\08-architecture.md)
+  ⎿  Added 5 lines, removed 3 lines
+      102  - Acceptance: one test module asserting the AC numbers from th
+           e specs against the real `notes/` (33 ingested, 2 skipped, 119
+            items, 7 ambiguous, …).
+      103  - Test names embed spec IDs (`test_ac_dup_1_…`) for traceabili
+           ty.
+      104 
+      105 -## 10. Decisions to confirm                                   
+      106 -| # | Decision | Alternative |                                
+      105 +## 10. Decisions (all approved)                               
+      106 +| # | Decision | Rejected alternative |                       
+      107  |---|---|---|
+      108  | A1 | Hand-written line parser, no Markdown/YAML library | `m
+           arkdown-it-py` + `pyyaml` (heavier; doesn't help with masking,
+            ACTION lines or tolerant header rules) |
+      109  | A2 | Stdlib `sqlite3` + plain SQL | SQLAlchemy (overkill for
+            5 tables) |
+      110  | A3 | Flat module layout (one file per concern, ~13 files) |
+           sub-packages (`parsing/`, `storage/`…) – unnecessary at this s
+           ize |
+      111  | A4 | Derived data recomputed globally after each ingest | in
+           cremental updates (faster, but order-dependent and more bugs)
+           |
+      112 -| A5 | `owner_names` column added to schema (§6) | re-parse fi
+          -les during re-resolution |                                    
+      112 +| A5 | `owner_names` column in `action_items` (spec `02`) | re
+          +-parse files during re-resolution |                           
+      113  | A6 | Prompt via stdin + `--tools ""` in `claude -p` | prompt
+            as argument (long text, quoting issues on Windows) |
+      114 +| A7 | Project skill for reviews is named `actiontrack-review`
+          + (`.claude/skills/actiontrack-review/`), avoiding a clash with
+          + the built-in `/code-review` | `code-review` |                
+      115 +| A8 | The project lives in **its own Git repository** rooted 
+          +at `actiontrack-cli/` (not the user's home-directory repo). `.
+          +gitignore` excludes `*.db`, `__pycache__/`, `.pytest_cache/`, 
+          +`*.egg-info/`, `.venv/`. `notes/` is committed (it is the acce
+          +ptance fixture) | working inside the home-folder repo |       
+
+● Write(.gitignore)
+  ⎿  Wrote 9 lines to .gitignore
+      1 *.db
+      2 __pycache__/
+      3 *.pyc
+      4 .pytest_cache/
+      5 *.egg-info/
+      6 .venv/
+      7 build/
+      8 dist/
+      9 .claude/settings.local.json
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All four changes are made. I haven't made a first commit yet.
+
+  - specs/02-data-model.md:
+    - action_items.owner_names is now defined as a JSON list of the owner names
+      as written (["Anita","Rahul"], ["Priya N."], [] when no owner is named).
+    - FR-DB-4 now says owners are re-derived from this column plus the attendees
+      and roster, without re-reading note files. due_date is computed once at
+      parse time.
+    - New AC-DB-9 gives example values from the notes.
+  - specs/08-architecture.md: The status is now APPROVED. The decisions table
+    (section 10) lists A1–A6 as approved, plus two new rows: A7 (the review
+    skill is named actiontrack-review) and A8 (the project has its own Git
+    repository). The owner_names note in section 6 now points to spec 02.
+  - Skill rename: .claude/skills/code-review/ is now
+    .claude/skills/actiontrack-review/, with its frontmatter name and heading
+    updated. I also updated the references in CLAUDE.md and
+    specs/08-architecture.md, and no code-review references remain.
+  - Git: I ran git init -b main inside actiontrack-cli/, so the repo root is now
+    the project folder, separate from your home-folder repo. I added a
+    .gitignore that excludes *.db, __pycache__/, .pytest_cache/, *.egg-info/,
+    .venv/ and .claude/settings.local.json. notes/ is not ignored, so it will be
+    committed as the acceptance fixture.
+
+  One thing to check: your home-folder repo may still list actiontrack-cli/ as
+  untracked. Git treats a folder with its own .git as a nested repo, so it
+  should now show as one entry and no longer list the project's individual
+  files. It's harmless, and I didn't touch the outer repo.
+
+  Do you want me to make the initial commit now, covering specs, notes,
+  CLAUDE.md and skills? Or should I start implementation first?
+
+✻ Churned for 38s · done 4:15 PM
+
+※ recap: We're building ActionTrack, a CLI that turns meeting notes into tracked action items with Gmail follow-up drafts. Specs, architecture, CLAUDE.md, skills and a new git repo are done; next I need your answer on making the initial commit before starting implementation. (turn off recaps in /config)
+
+❯ Now that we have the specifications, architecture, CLAUDE.md, and project     
+  skills in place, I want you to implement the ActionTrack CLI.                 
+                                                                                
+  Before starting, read CLAUDE.md and all relevant specifications. Use the      
+  available skills wherever applicable, especially markdown-parser, testing,    
+  and actiontrack-review.                                                       
+                                                                                
+  I want you to take ownership of implementing the entire application based on  
+  the approved specifications.                                                  
+                                                                                
+  Here's how I want you to approach it:                                         
+                                                                                
+  1. Understand the complete requirements, architecture, data model, and        
+  dependencies before making changes.                                           
+  2. Create the project structure and implement all four CLI commands.          
+  3. Follow the architectural boundaries defined in the specifications. Keep    
+  business logic separate from CLI, database, and Gmail integration.            
+  4. Handle all documented edge cases, including duplicate items, ambiguous     
+  owners, missing dates, and malformed notes.                                   
+  5. Write automated tests covering the acceptance criteria. Use the provided   
+  meeting notes as fixtures without modifying them.                             
+  6. Run the test suite regularly during implementation and fix failures.       
+  7. Verify the final implementation against every functional requirement and   
+  acceptance criterion.                                                         
+  8. Update the README with installation, configuration, and usage              
+  instructions.                                                                 
+                                                                                
+  A few important rules:                                                        
+                                                                                
+  - Treat CLAUDE.md and the approved specifications as the source of truth.     
+  - Don't invent behavior or silently change requirements.                      
+  - Don't add dependencies or modules outside the approved architecture.        
+  - Don't skip difficult edge cases.                                            
+  - Never send emails. Gmail integration must only create drafts.               
+  - Never modify the original notes.                                            
+  - Don't stop after creating the initial project structure. Complete the       
+  implementation.                                                               
+                                                                                
+  If you encounter an ambiguity or conflicting specification that requires my   
+  decision, stop at that decision rather than guessing. Otherwise, proceed      
+  independently.                                                                
+                                                                                
+  Once everything is implemented, run the full test suite and perform a final   
+  review using the actiontrack-review skill.                                    
+                                                                                
+  At the end, give me a summary of what was implemented, the tests executed,    
+  their results, and any remaining limitations.                                 
+
+● Skill(markdown-parser)
+  ⎿  Loaded skill
+
+● Skill(testing)
+  ⎿  Loaded skill
+
+● Write(src\actiontrack\errors.py)  ⎿  Wrote 17 lines to src\actiontrack\errors.py
+      1 """Exceptions that map to CLI exit codes (specs/06)."""
+      2 
+      3 
+      4 class ActionTrackError(Exception):
+      5     exit_code = 1
+      6 
+      7 
+      8 class UsageError(ActionTrackError):
+      9     """Bad arguments or option values: exit 2."""
+     … +8 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\models.py)
+  ⎿  Wrote 101 lines to src\actiontrack\models.py
+       1 """Plain data containers shared across modules (specs/02, specs/
+         08 section 2)."""
+       2 from __future__ import annotations
+       3 
+       4 from dataclasses import dataclass, field
+       5 from datetime import date
+       6 
+       7 
+       8 @dataclass
+       9 class ParsedItem:
+     … +92 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\dates.py)
+  ⎿  Wrote 203 lines to src\actiontrack\dates.py
+       1 """Meeting-date parsing and due-date resolution (specs/03 sectio
+         n 3.3, specs/04 part B).
+       2 
+       3 Pure: every function takes the reference (meeting) date as a par
+         ameter.
+       4 """
+       5 from __future__ import annotations
+       6 
+       7 import calendar
+       8 import re
+     … +195 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\parsing.py)
+  ⎿  Wrote 259 lines to src\actiontrack\parsing.py
+      1 """Meeting note parsing (specs/03). Pure: bytes in, ParsedNote or
+         Skip out.
+      2 
+      3 Pipeline: classify -> front matter/header -> meeting date -> mask
+         -> extract -> split owner/task/due.
+      4 Owner *resolution* is not done here (owners.py); names are return
+        ed exactly as written.
+      5 """
+      6 from __future__ import annotations
+      7 
+     … +252 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\owners.py)
+  ⎿  Wrote 79 lines to src\actiontrack\owners.py
+       1 """Owner resolution (specs/04 part A). Pure.
+       2 
+       3 Resolves owner names as written against the meeting's attendees 
+         and the global roster.
+       4 Never guesses: more than one candidate is `ambiguous`, no candid
+         ate is `unknown`.
+       5 """
+       6 from __future__ import annotations
+       7 
+       8 import re
+     … +71 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(src\actiontrack\duplicates.py)
+  ⎿  Wrote 95 lines to src\actiontrack\duplicates.py
+      1 """Duplicate detection (specs/05). Pure.
+      2 
+      3 Links only high-confidence matches (same owner set, Jaccard >= 0.
+        70, >= 2 content tokens).
+      4 Nothing is deleted; the result only says which rows form a group
+        and which one is current.
+      5 """
+      6 from __future__ import annotations
+      7 
+      8 import re
+     … +87 lines (ctrl+o to expand)
+
+● Progress: the pure modules (dates, parsing, owners, duplicates) are written.
+  I'm now writing the database layer, then ingest, queries, followup, Gmail and
+  CLI.
+
+● Write(src\actiontrack\db.py)
+  ⎿  Wrote 91 lines to src\actiontrack\db.py
+      1 """SQLite connection and schema (specs/02)."""
+      2 from __future__ import annotations
+      3 
+      4 import sqlite3
+      5 from pathlib import Path
+      6 
+      7 from .errors import RuntimeFailure
+      8 
+      9 SCHEMA_VERSION = 1
+     … +82 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\repository.py)
+  ⎿  Wrote 191 lines to src\actiontrack\repository.py
+       1 """All SQL lives here (specs/02, specs/08). Always parameterised
+         ."""
+       2 from __future__ import annotations
+       3 
+       4 import hashlib
+       5 import json
+       6 import re
+       7 import sqlite3
+       8 from datetime import date, datetime
+       9 
+     … +182 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\ingest.py)
+  ⎿  Wrote 87 lines to src\actiontrack\ingest.py
+       1 """Ingest orchestration (specs/01 section 1, specs/08 section 3)
+         .
+       2 
+       3 Per file: parse -> store (one transaction each). After all files
+         : re-derive owners for every item
+       4 against the current roster, then relink duplicates. Both derived
+          steps are global so results never
+       5 depend on file order (FR-DB-4/5).
+       6 """
+       7 from __future__ import annotations
+     … +80 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\queries.py)
+  ⎿  Wrote 56 lines to src\actiontrack\queries.py
+       1 """`list` filtering, sorting and status derivation (specs/01 sec
+         tion 2). Pure: takes `today`."""
+       2 from __future__ import annotations
+       3 
+       4 from datetime import date
+       5 
+       6 from .models import Item
+       7 
+       8 
+       9 def status_of(item: Item, today: date) -> str:
+     … +47 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\followup.py)
+  ⎿  Wrote 98 lines to src\actiontrack\followup.py
+       1 """Follow-up selection and draft rendering (specs/01 section 4, 
+         specs/07). Pure: no I/O, no clock."""
+       2 from __future__ import annotations
+       3 
+       4 from datetime import date
+       5 
+       6 from .models import DraftContent, Item, OwnerView
+       7 from .queries import status_of
+       8 
+       9 
+     … +89 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\gmail.py)
+  ⎿  Wrote 104 lines to src\actiontrack\gmail.py
+       1 """Gmail draft creation via `claude -p` (specs/07). Draft ONLY -
+          this tool never sends email.
+       2 
+       3 This is the only module that spawns a subprocess or names Gmail
+         tools. Exactly one tool is allowed
+       4 (create-draft), every built-in tool is disabled, and the Gmail s
+         end-capable tools are explicitly denied.
+       5 The deny-list below is the only place send-tool names may appear
+          in the code base (AC-GML-5).
+       6 """
+     … +98 lines (ctrl+o to expand)
+
+● Write(src\actiontrack\cli.py)
+  ⎿  Wrote 310 lines to src\actiontrack\cli.py
+       1 """Command-line interface (specs/01). Argument parsing, dispatch
+         , printing and exit codes only."""
+       2 from __future__ import annotations
+       3 
+       4 import argparse
+       5 import os
+       6 import re
+       7 import shutil
+       8 import sqlite3
+       9 import sys
+     … +301 lines (ctrl+o to expand)
+
+● Code for all modules is in place. Now I'm doing a first smoke run against the
+  sample notes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(src\actiontrack\__init__.py)
+  ⎿  Wrote 3 lines to src\actiontrack\__init__.py
+      1 """ActionTrack: action items from Markdown meeting notes."""
+      2 
+      3 __version__ = "0.1.0"
+
+● Write(src\actiontrack\__main__.py)
+  ⎿  Wrote 5 lines to src\actiontrack\__main__.py
+      1 import sys
+      2 
+      3 from .cli import main
+      4 
+      5 sys.exit(main())
+
+● Write(pyproject.toml)
+  ⎿  Wrote 24 lines to pyproject.toml
+       1 [build-system]
+       2 requires = ["setuptools>=61"]
+       3 build-backend = "setuptools.build_meta"
+       4 
+       5 [project]
+       6 name = "actiontrack"
+       7 version = "0.1.0"
+       8 description = "Extract, track and follow up action items from Ma
+         rkdown meeting notes"
+       9 readme = "README.md"
+     … +15 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(tests\conftest.py)
+  ⎿  Wrote 69 lines to tests\conftest.py
+       1 from __future__ import annotations
+       2 
+       3 import shutil
+       4 from pathlib import Path
+       5 
+       6 import pytest
+       7 
+       8 from actiontrack import db, ingest as ingest_mod
+       9 from actiontrack import repository as repo
+      10 from actiontrack.cli import main
+     … +59 lines (ctrl+o to expand)
+
+● Write(tests\test_dates.py)
+  ⎿  Wrote 94 lines to tests\test_dates.py
+      1 """Specs 03 section 3.3 and 04 part B (AC-DUE-*)."""
+      2 from datetime import date
+      3 
+      4 import pytest
+      5 
+      6 from actiontrack.dates import clean_task, find_due, parse_bare_du
+        e, parse_meeting_date
+      7 
+      8 D = date.fromisoformat
+      9 
+     … +85 lines (ctrl+o to expand)
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(tests\test_parsing.py)
+  ⎿  Wrote 182 lines to tests\test_parsing.py
+      1 """Spec 03 (AC-PAR-*). Uses the real notes (read-only) plus synth
+        etic text."""
+      2 from datetime import date
+      3 
+      4 import pytest
+      5 
+      6 from actiontrack.models import ParsedNote, Skip
+      7 from actiontrack.parsing import parse_note, split_owner_names
+      8 from conftest import NOTES
+      9 
+     … +173 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Answered Claude's questions:
+  ⎿  · Spec conflict found while testing: FR-DUE-1 says only `by`/`due` 
+     introduces a due date, but AC-DUE-20 and AC-PAR-2 expect the ACTION line 
+     "Karan to circulate the offsite summary tomorrow" 
+     (2026-09-30-q4-offsite.md) to get due 2026-10-01 from a bare "tomorrow". 
+     Which should win? → Strict: only by/due (Recommended)
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Write(tests\test_owners.py)
+  ⎿  Wrote 75 lines to tests\test_owners.py
+      1 """Spec 04 part A (AC-OWN-*), pure."""
+      2 from actiontrack.models import Person
+      3 from actiontrack.owners import resolve_owners
+      4 
+      5 NAIR, SHAH = Person(1, "Priya Nair", "Priya", "Nair"), Person(2,
+        "Priya Shah", "Priya", "Shah")
+      6 MEHTA, VERMA = Person(3, "Rahul Mehta", "Rahul", "Mehta"), Person
+        (4, "Rahul Verma", "Rahul", "Verma")
+      7 ANITA, SAM = Person(5, "Anita Desai", "Anita", "Desai"), Person(6
+        , "Sam Okafor", "Sam", "Okafor")
+     … +68 lines (ctrl+o to expand)
+
+● Write(tests\test_duplicates.py)
+  ⎿  Wrote 80 lines to tests\test_duplicates.py
+      1 """Spec 05 rules on synthetic items, pure."""
+      2 import pytest
+      3 
+      4 from actiontrack.duplicates import DupItem, content_tokens, jacca
+        rd, link
+      5 
+      6 
+      7 def person(pid):
+      8     return [("person", pid, None, [])]
+      9 
+     … +71 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Write(tests\test_ingest.py)
+  ⎿  Wrote 235 lines to tests\test_ingest.py
+      1 """Spec 01 section 1 and spec 02 (AC-ING-*, AC-DB-*): ingest and 
+        storage behaviour."""
+      2 from __future__ import annotations
+      3 
+      4 import json
+      5 import shutil
+      6 import sqlite3
+      7 from pathlib import Path
+      8 
+      9 import pytest
+     … +226 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Write(tests\test_acceptance_fixture.py)
+  ⎿  Wrote 188 lines to tests\test_acceptance_fixture.py
+       1 """Acceptance criteria asserted against the real notes/ folder (
+         owners 04A, due 04B, duplicates 05, errors 06)."""
+       2 from datetime import date
+       3 
+       4 from conftest import NOTES, find
+       5 
+       6 D = date.fromisoformat
+       7 
+       8 
+       9 def owner_names(item):
+     … +179 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Write(tests\test_list_done.py)
+  ⎿  Wrote 219 lines to tests\test_list_done.py
+       1 """Spec 01 sections 2 and 3 (AC-LST-*, AC-DON-*) through the rea
+         l CLI entry point."""
+       2 from __future__ import annotations
+       3 
+       4 import re
+       5 from datetime import date
+       6 
+       7 import pytest
+       8 
+       9 from actiontrack import db, repository as repo
+     … +210 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The sed edit didn't apply because of escaping. I'm fixing the row-matching
+  regex in the list tests with the Edit tool.
+
+● Update(tests\test_list_done.py)
+  ⎿  Added 1 line, removed 1 line
+      21      cols = {name: header.index(name) for name in ("ID", "STATUS
+          ", "OWNER", "DUE", "TASK", "SOURCE")}
+      22      result = []
+      23      for line in lines[1:]:
+      24 -        if not re.match(r"^\d+\*?\s", line):                   
+      24 +        if not re.match(r"^\d+\*?\s+(open|overdue|done)\s", lin
+         +e):                                                            
+      25              continue
+      26          def cell(a, b=None):
+      27              return line[cols[a]: cols[b] if b else None].strip(
+          )
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(tests\test_gmail.py)
+  ⎿  Wrote 103 lines to tests\test_gmail.py
+      1 """Spec 07 (AC-GML-*): drafts only, never sends. The real `claude
+        ` is never spawned."""
+      2 from __future__ import annotations
+      3 
+      4 import json
+      5 import re
+      6 import subprocess
+      7 from pathlib import Path
+      8 
+      9 import pytest
+     … +94 lines (ctrl+o to expand)
+
+● Write(tests\test_followup.py)
+  ⎿  Wrote 154 lines to tests\test_followup.py
+       1 """Spec 01 section 4 and spec 07 (AC-FOL-*, AC-GML-1/3/7/8/9).""
+         "
+       2 from __future__ import annotations
+       3 
+       4 import json
+       5 import re
+       6 
+       7 import pytest
+       8 
+       9 from actiontrack import followup as fu
+     … +145 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Update(src\actiontrack\parsing.py)
+  ⎿  Added 2 lines
+      256              add_text_item("action_line", line_no, m.group("tex
+           t").strip(), m.group("text").strip(), False)
+      257          i += 1
+      258 
+      259 +    if meeting_date is None and not items:  # FR-PAR-5: nothin
+          +g to record                                                   
+      260 +        return Skip("no action items and no meeting date")    
+      261      return ParsedNote(title, meeting_date, date_source, attend
+           ees, items, warnings)
+
+● Write(tests\test_errors.py)
+  ⎿  Wrote 92 lines to tests\test_errors.py
+      1 """Spec 06: every row of the error-handling tables (AC-ERR-4/5) p
+        lus FR-PAR-4/5 skip rules."""
+      2 from __future__ import annotations
+      3 
+      4 import pytest
+      5 
+      6 from actiontrack import cli, ingest as ingest_mod
+      7 from actiontrack.models import ParsedNote, Skip
+      8 from actiontrack.parsing import parse_note
+      9 from conftest import write_notes
+     … +83 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(README.md)
+  ⎿  Wrote 117 lines to README.md
+      1 # ActionTrack
+      2 
+      3 A small command-line tool that reads a folder of Markdown meeting
+         notes, extracts the action items
+      4 (owner, task, due date, source file, status), lets you list and c
+        lose them, and drafts Gmail
+      5 follow-ups. **It never sends email: it only creates drafts.**
+      6 
+      7 Python 3.11+, standard library only, one local SQLite file.
+      8 
+     … +109 lines (ctrl+o to expand)
+
+  No result recorded for 1 call (ctrl+o to expand)
+  ⎿  $ SCR="C:/Users/SHRADD~1.CHO/AppData/Local/Temp/claude/254e62a5df544597/1cb721f0-d4cb-425d-9a43-b345717c142a/scratchpad" && python -m venv "$SCR/venv" 2>&1 | tail -1; "$SCR/venv/Scripts/python.exe" -m pip install -q -e ".[test]" 2>&1 | tail -3; "$SCR/venv/Scripts/actiontrack.exe" --version; "$SCR/v…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ /subtask for the question - FR-DUE-1 says only by/due introduces a due date, but AC-DUE-20 and AC-PAR-2 expect the ACTION line "Karan to circulate the offsite summary tomorrow" (2026-09-30-q4-offsite.md) to get due 2026-10-01 from a bare "tomorrow". Which should win? 
+I have changed my mind                                                                                                                                                                                                                                                        
+do - Also accept a trailing bare expression.                                                                                                                                                                                                                                    ⎿  ⑂ forked for-the-question (40ec)
+
+● Agent "for the question - FR-DUE-1 says only by/due intr…" finished · 1m 11s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Skill(actiontrack-review)
+  ⎿  Loaded skill
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● ActionTrack is implemented: all four commands, the specs, and the README. The
+  test suite runs 190 tests and all pass in about 8 seconds. I never ran the
+  real Gmail path, and I couldn't verify the pip install route; details below.
+
+  What I built
+
+  - ingest <folder>: reads every .md note in the folder. It handles checkbox
+    lines (all bullet styles, [x]/[X], nested), ACTION: lines and Owner | Action
+    | Due tables. Fenced code, HTML comments and blockquotes are ignored.
+    - Sample notes: 33 files are ingested and 2 are skipped (the empty file and
+      scratch.md). That gives 119 items.
+    - untitled.md: it is kept, with a warning block in the format you gave.
+  - list: --owner, --status open|done|overdue, --due-before and
+    --show-duplicates. Several owners per item are shown together.
+  - done <id>: marks the item done; marking an older mention closes the current
+    one.
+  - followup <owner> and followup --all: both create drafts through claude -p.
+    Only the Gmail create-draft tool is allowed and the send tools are denied.
+    There is also --to and --dry-run.
+
+  Owners, due dates and duplicates follow the specs. Ambiguous owners are stored
+  but assigned to nobody. Nothing is ever deleted, and the files in notes/ are
+  never modified.
+
+  Tests
+
+  - Layout: tests/ holds unit, integration and acceptance tests. Test names
+    carry the spec IDs, and the acceptance tests run the real notes/ folder as
+    the fixture.
+  - Spec criteria: Tests cover the acceptance criteria for dates, parsing,
+    owners, duplicates, ingest and storage, list/done, followup, Gmail (fake
+    runner only) and error handling.
+  - Guard tests: Separate tests check that send-tool names appear only in the
+    deny-list, that pure modules do no I/O, that ingest order doesn't matter,
+    and that no rows are deleted.
+
+  Decision during the run
+
+  The ACTION: line "Karan to circulate the offsite summary tomorrow" exposed a
+  conflict in the specs, and I stopped to ask you. You first chose strict by/due
+  only, then changed your mind to accept a trailing bare date expression. A
+  forked task made that change and the main thread re-ran the suite. The rule is
+  FR-DUE-1b in specs/04.
+  - Rule: A recognised date at the very end of a task now counts as a due date.
+    Words like from, on and for before it block it, so freeze invoice edits from
+    9 Oct still gets none.
+  - Effect: I confirmed that only that one item in the notes changed. It now
+    gets due 2026-10-01.
+  - My addition: The fork also blocks the word to before the date. I didn't ask
+    for that; it avoids reading "move the call to Friday" as a due date. Say if
+    you'd rather drop it.
+
+  Review with actiontrack-review
+
+  I checked spec conformance, the hard rules (never send, never delete, never
+  guess, notes/ untouched, no real clock in pure code), the correctness hot
+  spots, error handling and test coverage. No blockers or major issues.
+  Remaining minor points:
+  - Ingest summary text: cli.py:_print_ingest builds the "1 item has an unknown
+    due date" line with a string .replace hack.
+  - Replaced files: If a previously ingested file later becomes unreadable or
+    empty, its old rows are kept. This matches the "removed files are kept"
+    rule, but the spec doesn't say it for changed files.
+  - Suite speed: 8 seconds against the 5-second target in the testing skill,
+    mostly from repeated ingests.
+  - Spec gap: Nothing found beyond FR-DUE-1b, which is now written down.
+  - Not yet tested: the unclosed HTML comment warning, the --version flag, and
+    the Windows console encoding handling.
+
+  Limitations
+
+  - Gmail not run live. I verified that the claude -p flags exist in your
+    installed version, but only with a fake runner. I didn't run it for real
+    because that would create a draft in your mailbox. Try actiontrack followup 
+    "<name>" --to you@example.com once to confirm the stdin and flag behaviour.
+  - Fresh-install check not done. You interrupted my attempt to install into a
+    fresh virtual environment, so I haven't verified pip install -e .[test] or
+    the actiontrack command. python -m actiontrack works under PYTHONPATH=src.
+  - Ambiguous owners can't be resolved from the CLI. The assign command is out
+    of scope.
+  - Duplicate matching is conservative. Reworded repeats that score below 0.70
+    stay separate.
+  - Nothing is committed. The repository is initialised but empty. Do you want
+    me to make the first commit?
+
+✻ Sautéed for 56s · done 4:34 PM
+
+❯ Fix the minor code-quality issue.                                             
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\actiontrack\cli.py)
+  ⎿  Added 4 lines, removed 2 lines
+      120          _err(f"WARNING: {file} has no identifiable meeting dat
+           e.")
+      121          _err(f"Extracted {n} action {_plural(n, 'item', 'items
+           ')}.")
+      122          _err(f"- {valid} {_plural(valid, 'item has', 'items ha
+           ve')} a valid due date.")
+      123 -        _err(f"- {unknown} {_plural(unknown, 'item has', 'item
+          -s have')} unknown due dates.".replace(                        
+      124 -            "1 item has unknown due dates", "1 item has an unk
+          -nown due date"))                                              
+      123 +        if unknown == 1:                                      
+      124 +            _err("- 1 item has an unknown due date.")         
+      125 +        else:                                                 
+      126 +            _err(f"- {unknown} items have unknown due dates.")
+      127      n = len(r.ingested)
+      128      unchanged = f", {len(r.unchanged)} files unchanged" if r.u
+           nchanged else ""
+      129      print(f"Ingested {n} {_plural(n, 'file', 'files')}{unchang
+           ed}, skipped {len(r.skipped)}. "
+
+● Write(tests\test_undated_summary.py)
+  ⎿  Wrote 16 lines to tests\test_undated_summary.py
+       1 """Spec 03 FR-PAR-11b: wording of the undated-file WARNING block
+         , including the singular forms."""
+       2 from conftest import write_notes
+       3 
+       4 
+       5 def test_undated_block_singular_and_plural_wording(run, tmp_path
+         ):
+       6     folder = write_notes(tmp_path / "n", {"undated.md": "- [ ] S
+         am to chase the vendor by 2026-11-02\n"})
+       7     code, _, err = run("--db", tmp_path / "a.db", "ingest", fold
+     … +10 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I replaced the string .replace workaround in _print_ingest
+  (src/actiontrack/cli.py) with a plain if/else. The "unknown due dates" line
+  now prints:
+  - - 1 item has an unknown due date. for one item
+  - - N items have unknown due dates. otherwise
+
+  The output is the same as before. I added tests/test_undated_summary.py, which
+  covers the singular and plural wording, and bumped the test count in the
+  README to 191. All 191 tests pass.
+
+  I left the other minor points from the review unchanged. Those are the
+  8-second suite time against the 5-second target, the old rows kept for a file
+  that later becomes unreadable, and the missing tests for the unclosed-comment
+  warning and --version. Nothing is committed yet.
+
+✻ Sautéed for 22s · done 4:36 PM
+
+❯ Add the two missing tests.                                                    
+  Verify actiontrack --version.                                                 
+                                                                                
+  Verify fresh installation using pip install -e ".[test]".                     
+                                                                                
+  Review git status and ensure no virtual environments, databases, secrets or   
+  temporary files are included.                                                 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both tests are added and the suite passes with 193 tests. Now the installation
+  check. I'll build the venv in the scratchpad so nothing lands in the project.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The two tests are added, the install and --version checks pass, and the
+  repository is clean to commit. The full suite is now 193 tests, all passing,
+  and the README count is updated.
+
+  New tests
+  - Unclosed HTML comment (tests/test_parsing.py): the item before the <!-- is
+    kept, the item after it is ignored, and the warning is reported at line 5.
+  - --version (tests/test_errors.py): it exits 0 and prints actiontrack 0.1.0.
+
+  Fresh install check
+  - Environment: I created a new virtual environment in the scratchpad, outside
+    the project, and ran pip install -e ".[test]".
+  - Install: It installed actiontrack-0.1.0 and pytest.
+  - Version: The installed actiontrack --version prints actiontrack 0.1.0 and
+    exits 0.
+  - Tests: The 193 tests also pass from inside that environment.
+  - Dry run: An ingest followed by followup "Priya Nair" --dry-run ran
+    correctly. It ingested 33 files, skipped 2, found 119 items, and printed the
+    draft.
+
+  Git status
+  - Tracked set: git add -n . shows 82 files would be added. They are the 5
+    skills, CLAUDE.md, README.md, notes-analysis.md, pyproject.toml, .gitignore,
+    the 11 spec files, 13 source modules, 13 test files and the 36 sample
+    notes. It excludes no wanted file.
+  - Ignored correctly: .pytest_cache/, src/actiontrack.egg-info/ (made by the
+    install), and the __pycache__ folders.
+  - Not present: I found no virtual environments, .db files, .env or key files,
+    settings.local.json, or temp files. My scratch databases and the test
+    environment live outside the project.
+  - Secret scan: A scan of file contents for API keys, tokens, private keys and
+    password assignments found nothing. It skipped notes/, which is the sample
+    data. The notes are committed as-is.
+  - Commits: There are still none on main.
+
+  Do you want me to make the first commit now?
+
+✻ Worked for 1m 8s · done 4:38 PM
+
+❯ since we would need a .env add a sample .env.example                          
+
+● Write(.env.example)
+  ⎿  Wrote 17 lines to .env.example
+       1 # ActionTrack configuration (all optional).
+       2 #
+       3 # NOTE: ActionTrack reads real environment variables only; it do
+         es NOT load a .env file itself
+       4 # (it uses the standard library only). To use these values, set
+         them in your shell, e.g.
+       5 #   PowerShell:  $env:ACTIONTRACK_DB = "C:\data\actiontrack.db"
+       6 #   bash/zsh:    set -a; source .env; set +a
+       7 # Copy this file to .env for your own values. .env is git-ignore
+         d; never commit secrets.
+     … +10 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Update(.env.example)
+  ⎿  Added 3 lines, removed 2 lines
+      13  # Only change this if your connector names it differently. Defa
+          ult shown.
+      14  ACTIONTRACK_GMAIL_TOOL=mcp__claude_ai_Gmail__create_draft
+      15 
+      16 -# Set to 1 to show Python tracebacks instead of a one-line erro
+         -r message.                                                     
+      17 -ACTIONTRACK_DEBUG=0                                            
+      16 +# Uncomment to show Python tracebacks instead of a one-line err
+         +or message.                                                    
+      17 +# Any non-empty value turns it on (even "0"), so leave it unset
+         + to keep it off.                                               
+      18 +# ACTIONTRACK_DEBUG=1                                          
+
+● I added .env.example with the three variables the tool reads. These are
+  ACTIONTRACK_DB, ACTIONTRACK_GMAIL_TOOL and ACTIONTRACK_DEBUG. I did not run
+  the test suite, but no code changed.
+
+  - No .env loading: ActionTrack only reads real environment variables. It does
+    not load a .env file, because it uses the standard library only and the
+    specs rule out new config mechanisms. The file says this at the top and
+    shows how to load it (set -a; source .env; set +a in bash, or $env:NAME = 
+    ... in PowerShell). The README now says the same, with a pointer to the
+    file. If you want automatic .env loading, that's a small change, but it
+    needs a spec update first.
+  - Nothing secret to store: The tool has no API keys or credentials. Gmail
+    access goes through your signed-in Claude Code, so there's nothing sensitive
+    to put in .env today.
+  - Git: .gitignore now ignores .env and .env.* but keeps .env.example. I
+    checked that .env and .env.local are ignored and that git add -n . includes
+    .env.example.
+  - Debug setting: ACTIONTRACK_DEBUG is commented out in the example. The code
+    treats any non-empty value as on, even 0, so setting it to 0 would have
+    turned tracebacks on. It's now documented as "leave unset to keep it off."
+    Making 0 mean off would be a one-line code change; I left it alone.
+
+  Do you want me to make the first commit now?
+
+✻ Sautéed for 17s · done 4:39 PM
+
+※ recap: We're building ActionTrack, a CLI that turns meeting notes into tracked action items with Gmail follow-up drafts. It's fully implemented and tested (193 passing), with `.env.example` just added. Next: you decide whether I make the first git commit.
+
+❯ Now that everything is implemented, tested, and reviewed:                     
+  0. Add a readme.md with details about how the project needs to be setup and   
+  the commands, and how the implementation was done.                            
+  1. Export the complete Claude Code session (my prompts and Claude's           
+  responses) into the repository as claude-code-session.md in the project root. 
+  2. Review the Git changes and ensure no credentials, database files, caches,  
+  or unwanted files are included.                                               
+  3. Commit the completed project and session export.                           
+  4. This is the github remote url -                                            
+  "https://github.com/shr-coditas/ActionTrack.git" with default branch - "main" 
+  5. Show me the files, remote, and branch, and ask for my confirmation before  
+  pushing.                                                                      
+
+  Made 2 scratchpad edits +91 -3, searched for 1 pattern, ran 8 shell commands · 1 failed (ctrl+o to expand)
+
+● I'm fixing the session exporter so it keeps the /subtask slash command you
+  typed. Then I'll finish the README, review git, and commit.
+
+  Made 1 scratchpad edit +10 -4, read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 43 lines
+      110  specs/            requirements, data model, architecture, deci
+           sions
+      111  ```
+      112 
+      113 +## How it was built                                           
+      114 +                                                              
+      115 +The project was built with **spec-driven development** using C
+          +laude Code; the full conversation is in                       
+      116 +[`claude-code-session.md`](claude-code-session.md).           
+      117 +                                                              
+      118 +1. **Understand the data first.** All 36 sample notes were rea
+          +d before any code, and the findings                           
+      119 +   (date/attendee/owner/due-date formats, duplicates, the two 
+          +Priyas and two Rahuls, malformed files,                       
+      120 +   look-alike checkboxes that are not tasks) were written to [
+          +`notes-analysis.md`](notes-analysis.md).                      
+      121 +2. **Specifications.** The requirements were turned into testa
+          +ble specs in [`specs/`](specs/README.md):                     
+      122 +   commands, data model, parsing, owner/due resolution, duplic
+          +ates, error handling and Gmail drafts. Every                  
+      123 +   feature has behaviour, edge cases and acceptance criteria (
+          +`FR-*`/`AC-*`) that cite real sample files.                   
+      124 +   Open questions were collected in `specs/DECISIONS.md` and s
+          +ettled before coding.                                         
+      125 +3. **Architecture and project setup.** `specs/08-architecture.
+          +md` defines the modules and boundaries.                       
+      126 +   `CLAUDE.md` and five project skills (`spec-writer`, `archit
+          +ecture-review`, `markdown-parser`, `testing`,                 
+      127 +   `actiontrack-review`) keep later work tied to the specs.   
+      128 +4. **Implementation and tests.** Code was written module by mo
+          +dule and checked against the acceptance                       
+      129 +   criteria; the tests are named after the spec IDs they cover
+          +. Where the implementation found a conflict                   
+      130 +   in the specs (a bare `tomorrow` with no `by`), it was raise
+          +d and decided rather than guessed                             
+      131 +   (decision I1 in `specs/DECISIONS.md`, rule FR-DUE-1b).     
+      132 +5. **Review.** A final spec-conformance review used the `actio
+          +ntrack-review` skill.                                         
+      133 +                                                              
+      134 +### Design in brief                                           
+      135 +- **Pure core, thin edges.** Parsing, date/owner resolution, d
+          +uplicate detection and draft rendering are                    
+      136 +  pure functions with no I/O or clock. Only `db`/`repository`,
+          + `ingest`, `gmail` and `cli` touch the outside                
+      137 +  world, and a test enforces that pure modules import none of 
+          +them.                                                         
+      138 +- **Store facts, derive interpretations.** The raw line, owner
+          + names as written and due phrase are stored.                  
+      139 +  Owner entries and duplicate links are recomputed from them a
+          +fter every ingest, so file order never matters                
+      140 +  and re-running ingest is idempotent.                        
+      141 +- **Ingest flow.** For each file: classify and parse into a `P
+          +arsedNote` (or skip with a reason), then store                
+      142 +  in one transaction. After all files: resolve owners against 
+          +the full attendee roster, then link duplicates.               
+      143 +  One bad file never stops the run.                           
+      144 +- **Parsing.** A hand-written, line-oriented parser (no Markdo
+          +wn or YAML library) that first masks fenced                   
+      145 +  code, HTML comments and blockquotes while keeping line numbe
+          +rs, then extracts checkboxes, `ACTION:` lines                 
+      146 +  and tables.                                                 
+      147 +- **Never guess.** Ambiguity and unresolved dates are stored a
+          +s explicit states (`ambiguous`, `unknown`,                    
+      148 +  empty due date with the raw text kept) rather than resolved 
+          +by heuristics.                                                
+      149 +- **Never delete.** Duplicate linking only sets `group_id`/`su
+          +perseded_by`; every mention keeps its source                  
+      150 +  file and line. An item disappears only when its line is remo
+          +ved from a note and the note is re-ingested.                  
+      151 +- **Drafts only.** The sole Gmail operation is create-draft, e
+          +nforced by an allow-list plus a deny-list in                  
+      152 +  `gmail.py`, the only module that spawns a process. Tests inj
+          +ect a fake runner, so the real `claude` and                   
+      153 +  Gmail are never touched by the suite.                       
+      154 +- **Stack.** Python 3.11+, standard library only (`argparse`, 
+          +`sqlite3`, `re`, `subprocess`), `pytest` for tests.           
+      155 +                                                              
+      156  ## Known limitations
+      157  - Live Gmail drafting depends on your local Claude Code setup
+           and was verified only with a fake runner,
+      158    not against a real mailbox.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Staging this fixture earlier converted its CRLF line endings to LF in the git
+  index. I'm re-staging with the new .gitattributes so every note is stored
+  byte-for-byte.
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The project is committed locally and set up for GitHub, and I have not pushed
+  anything. The working tree is clean.
+
+  Ready to push
+
+  - Remote: origin is https://github.com/shr-coditas/ActionTrack.git for both
+    fetch and push.
+  - Branch: main. There is one commit, 1661de2 ("Add ActionTrack CLI: specs,
+    implementation, tests and session export").
+  - Files: 86 tracked.
+    - src/actiontrack/ has 13 modules.
+    - tests/ has 13 files, 193 tests.
+    - specs/ has 11 files.
+    - notes/ has 36 sample notes.
+    - Also tracked: README.md, CLAUDE.md, notes-analysis.md, pyproject.toml,
+      .env.example, .gitignore and .gitattributes.
+    - The five project skills and claude-code-session.md are tracked too.
+
+  What I did
+
+  - README.md: The setup, configuration and command sections were already there.
+    I added a "How it was built" section covering the spec-driven process and
+    the design decisions. I kept the name README.md, because on Windows
+    readme.md is the same file.
+  - claude-code-session.md (36 KB):
+    - Contents: it holds 14 of your prompts, including the /subtask command, and
+      Claude's written replies. It leaves out tool calls and raw output, hidden
+      reasoning, and system messages.
+    - Redactions: I replaced your email address and Windows user name with
+      placeholders.
+    - Scope: the export reads this session's transcript up to this point, so my
+      last two replies and the push confirmation are not in it.
+  - Git review:
+    - Not staged: no virtual environment, database, .env, key or
+      settings.local.json. .pytest_cache/, __pycache__/ and
+      src/actiontrack.egg-info/ are present but ignored.
+    - Secret scan: it found no API keys, tokens or private keys.
+    - Personal data: the tracked files contain no email address or user name.
+  - Line-ending fix: Git was converting the sample notes' line endings, which
+    would have silently altered 2026-10-02-finance-sync.md (its CRLF is part of
+    the test). I added .gitattributes with notes/* -text. I checked all 36 notes
+    against their stored copies, and they match byte for byte.
+
+  Shall I push main to origin? The command would be git push -u origin main. If
+  the GitHub repo already has commits (for example a README), the push will be
+  rejected and I'll stop and ask rather than force it.
+
+✻ Baked for 2m 44s · done 4:45 PM
+
+❯ yes, push to main                                                             
+
+  Pushed to main, ran 1 shell command (ctrl+o to expand)
+
+● The push succeeded. main is now on
+  https://github.com/shr-coditas/ActionTrack.git as a new branch. The remote's
+  main points at commit 1661de2, the same as your local main, and the local
+  branch tracks origin/main with the working tree clean.
+
+  The repository was empty, so nothing was rejected and I didn't need to force
+  anything.
+
+✻ Worked for 11s · done 4:46 PM
