@@ -1504,7 +1504,7 @@
      used your exact name with a project-specific description. If the two
      conflict, I'd rename ours to actiontrack-review.
   3. Git repo location. git status shows the repository root is your home folder
-     (C:\Users\shraddha.choudhary_c), not actiontrack-cli. If you want the
+     (C:\Users\<user>), not actiontrack-cli. If you want the
      project in its own repo, run git init inside it. I haven't touched git.
 
   Once you've agreed to the architecture and answered those three points, I'll
